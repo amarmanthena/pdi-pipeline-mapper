@@ -1,0 +1,7 @@
+{
+    "name": "ir_selfhosted_pdi",
+    "properties": {
+        "type": "SelfHosted",
+        "description": "Self-hosted integration runtime for the databases and servers that stay on premises. Converted by pdi-to-adf."
+    }
+}

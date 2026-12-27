@@ -1,0 +1,138 @@
+{
+    "name": "jb_weekly_promo",
+    "properties": {
+        "description": "Converted from PDI job jobs/jb_weekly_promo.kjb by pdi-to-adf. Monday promo refresh: partner coupon file, promo calendar and the weekly promo export.",
+        "activities": [
+            {
+                "name": "Download coupon file",
+                "type": "Copy",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "inputs": [
+                    {
+                        "referenceName": "DS_Sftp_sftp_coupon_partner_example",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "FolderPath": "/outbound"
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "DS_Lake_Binary",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "FolderPath": {
+                                "value": "@{pipeline().globalParameters.STAGE_DIR}/promo",
+                                "type": "Expression"
+                            },
+                            "FileName": ""
+                        }
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "BinarySource",
+                        "storeSettings": {
+                            "type": "SftpReadSettings",
+                            "recursive": false,
+                            "wildcardFileName": "coupons_*.csv",
+                            "deleteFilesAfterCompletion": false
+                        },
+                        "formatSettings": {
+                            "type": "BinaryReadSettings"
+                        }
+                    },
+                    "sink": {
+                        "type": "BinarySink",
+                        "storeSettings": {
+                            "type": "AzureBlobFSWriteSettings"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "Load promo calendar",
+                "type": "ExecuteDataFlow",
+                "dependsOn": [
+                    {
+                        "activity": "Download coupon file",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataflow": {
+                        "referenceName": "tr_legacy_promo_load",
+                        "type": "DataFlowReference",
+                        "parameters": {},
+                        "datasetParameters": {
+                            "ReadPromoWorkbook": {
+                                "FolderPath": "todo/tr_legacy_promo_load/ReadPromoWorkbook"
+                            },
+                            "WritePromoCalendar": {
+                                "SchemaName": "dbo",
+                                "TableName": "promo_calendar"
+                            },
+                            "WriteWeeklyPromos": {
+                                "FolderPath": {
+                                    "value": "@{pipeline().globalParameters.EXPORT_DIR}/promo",
+                                    "type": "Expression"
+                                },
+                                "FileName": "weekly_promos.csv",
+                                "Delimiter": ","
+                            }
+                        }
+                    },
+                    "compute": {
+                        "coreCount": 8,
+                        "computeType": "General"
+                    },
+                    "traceLevel": "Fine"
+                }
+            },
+            {
+                "name": "Clean up expired promos",
+                "type": "Fail",
+                "dependsOn": [
+                    {
+                        "activity": "Load promo calendar",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "message": "Not converted yet: PDI entry Clean up expired promos (Transformation). The transformation it runs (tr_promo_cleanup.ktr) was not found.",
+                    "errorCode": "PDI_NOT_CONVERTED"
+                },
+                "description": "Placeholder from pdi-to-adf: fails on purpose until this entry is rewritten."
+            }
+        ],
+        "parameters": {},
+        "variables": {},
+        "folder": {
+            "name": "pdi/jobs"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ]
+    }
+}

@@ -1,0 +1,231 @@
+{
+    "name": "jb_load_stores",
+    "properties": {
+        "description": "Converted from PDI job jobs/jb_load_stores.kjb by pdi-to-adf. Checks that the stores uploaded their POS files, then loads sales and the store list.",
+        "activities": [
+            {
+                "name": "POS file arrived",
+                "type": "Validation",
+                "dependsOn": [],
+                "userProperties": [],
+                "typeProperties": {
+                    "dataset": {
+                        "referenceName": "DS_Lake_Binary",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "FolderPath": {
+                                "value": "@{pipeline().globalParameters.STAGE_DIR}/pos",
+                                "type": "Expression"
+                            },
+                            "FileName": {
+                                "value": "sales_@{pipeline().parameters.LOAD_DATE}.csv",
+                                "type": "Expression"
+                            }
+                        }
+                    },
+                    "timeout": "0.00:01:00",
+                    "sleep": 10
+                }
+            },
+            {
+                "name": "Load POS sales",
+                "type": "ExecuteDataFlow",
+                "dependsOn": [
+                    {
+                        "activity": "POS file arrived",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataflow": {
+                        "referenceName": "tr_load_pos_sales",
+                        "type": "DataFlowReference",
+                        "parameters": {
+                            "BATCH_ID": {
+                                "value": "'@{pipeline().parameters.BATCH_ID}'",
+                                "type": "Expression"
+                            },
+                            "LOAD_DATE": {
+                                "value": "'@{pipeline().parameters.LOAD_DATE}'",
+                                "type": "Expression"
+                            }
+                        },
+                        "datasetParameters": {
+                            "ReadPOSSalesFile": {
+                                "FolderPath": {
+                                    "value": "@{pipeline().globalParameters.STAGE_DIR}/pos",
+                                    "type": "Expression"
+                                },
+                                "FileName": {
+                                    "value": "sales_@{pipeline().parameters.LOAD_DATE}.csv",
+                                    "type": "Expression"
+                                },
+                                "Delimiter": ","
+                            },
+                            "WritePosSales": {
+                                "SchemaName": "stg",
+                                "TableName": "pos_sales"
+                            },
+                            "WriteRejectedLines": {
+                                "FolderPath": {
+                                    "value": "@{pipeline().globalParameters.STAGE_DIR}/rejects",
+                                    "type": "Expression"
+                                },
+                                "FileName": {
+                                    "value": "pos_rejects_@{pipeline().parameters.LOAD_DATE}.csv",
+                                    "type": "Expression"
+                                },
+                                "Delimiter": ","
+                            }
+                        }
+                    },
+                    "compute": {
+                        "coreCount": 8,
+                        "computeType": "General"
+                    },
+                    "traceLevel": "Fine"
+                }
+            },
+            {
+                "name": "Stage Read stores",
+                "type": "Copy",
+                "dependsOn": [
+                    {
+                        "activity": "Load POS sales",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "inputs": [
+                    {
+                        "referenceName": "DS_store_ops_Query",
+                        "type": "DatasetReference",
+                        "parameters": {}
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "DS_Lake_Parquet",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "FolderPath": "staging/tr_load_store_master/ReadStores"
+                        }
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "MySqlSource",
+                        "query": "SELECT * FROM stores WHERE active = 1"
+                    },
+                    "sink": {
+                        "type": "ParquetSink",
+                        "storeSettings": {
+                            "type": "AzureBlobFSWriteSettings"
+                        },
+                        "formatSettings": {
+                            "type": "ParquetWriteSettings"
+                        }
+                    },
+                    "enableStaging": false
+                }
+            },
+            {
+                "name": "Load store master",
+                "type": "ExecuteDataFlow",
+                "dependsOn": [
+                    {
+                        "activity": "Stage Read stores",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataflow": {
+                        "referenceName": "tr_load_store_master",
+                        "type": "DataFlowReference",
+                        "parameters": {},
+                        "datasetParameters": {
+                            "ReadStores": {
+                                "FolderPath": "staging/tr_load_store_master/ReadStores"
+                            },
+                            "WriteDimStore": {
+                                "SchemaName": "dw",
+                                "TableName": "dim_store"
+                            }
+                        }
+                    },
+                    "compute": {
+                        "coreCount": 8,
+                        "computeType": "General"
+                    },
+                    "traceLevel": "Fine"
+                }
+            },
+            {
+                "name": "Stop no POS file",
+                "type": "Fail",
+                "dependsOn": [
+                    {
+                        "activity": "POS file arrived",
+                        "dependencyConditions": [
+                            "Failed"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "message": {
+                        "value": "No POS file for @{pipeline().parameters.LOAD_DATE}",
+                        "type": "Expression"
+                    },
+                    "errorCode": "PDI_ABORT"
+                }
+            }
+        ],
+        "parameters": {
+            "BATCH_ID": {
+                "type": "string",
+                "defaultValue": ""
+            },
+            "LOAD_DATE": {
+                "type": "string",
+                "defaultValue": ""
+            }
+        },
+        "variables": {},
+        "folder": {
+            "name": "pdi/jobs"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ]
+    }
+}

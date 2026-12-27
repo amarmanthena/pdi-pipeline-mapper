@@ -1,0 +1,61 @@
+{
+    "name": "tr_load_store_master",
+    "properties": {
+        "type": "MappingDataFlow",
+        "folder": {
+            "name": "pdi/transformations"
+        },
+        "description": "Converted from PDI transformation transformations/tr_load_store_master.ktr by pdi-to-adf. Copies the store list from the store operations database into the warehouse.",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_Lake_Parquet",
+                        "type": "DatasetReference"
+                    },
+                    "name": "ReadStores",
+                    "description": "PDI step Read stores"
+                }
+            ],
+            "sinks": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_larkspur_dw_Table",
+                        "type": "DatasetReference"
+                    },
+                    "name": "WriteDimStore",
+                    "description": "PDI step Write dim_store"
+                }
+            ],
+            "transformations": [
+                {
+                    "name": "PickStoreColumns"
+                }
+            ],
+            "scriptLines": [
+                "source(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tformat: 'parquet') ~> ReadStores",
+                "ReadStores select(mapColumn(",
+                "\t\tstore_id,",
+                "\t\tstore_name,",
+                "\t\tregion_code = region,",
+                "\t\topened_on",
+                "\t),",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true) ~> PickStoreColumns",
+                "PickStoreColumns sink(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tdeletable:false,",
+                "\tinsertable:true,",
+                "\tupdateable:false,",
+                "\tupsertable:false,",
+                "\ttruncate:true,",
+                "\tformat: 'table',",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true,",
+                "\terrorHandlingOption: 'stopOnFirstError') ~> WriteDimStore"
+            ]
+        }
+    }
+}

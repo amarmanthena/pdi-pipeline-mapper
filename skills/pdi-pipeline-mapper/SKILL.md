@@ -42,8 +42,9 @@ parsing and the checks, so answer from its output rather than reading the XML by
    - *Where does variable V come from?* `variables[V]`: `source`, `declared_in`, `set_by` (with scope),
      `passed_by` and `read_by`.
    - *Will anything break?* Report the `issues`, errors first, with the file and the step or entry.
-   - *How would this move to ADF, Fabric or dbt?* Use the mapping table in the README per step type; say which
-     steps have no direct equivalent (JavaScript above all).
+   - *How would this move to ADF, Fabric or dbt?* For ADF, run the pdi-to-adf skill next to this one: it writes
+     the pipelines and data flows and rates every step. For Fabric and dbt, use the mapping table in the README;
+     say which steps have no direct equivalent (JavaScript above all).
 
 ## Be careful with
 

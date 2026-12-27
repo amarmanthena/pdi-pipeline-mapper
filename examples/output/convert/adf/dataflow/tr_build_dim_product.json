@@ -1,0 +1,98 @@
+{
+    "name": "tr_build_dim_product",
+    "properties": {
+        "type": "MappingDataFlow",
+        "folder": {
+            "name": "pdi/transformations"
+        },
+        "description": "Converted from PDI transformation transformations/tr_build_dim_product.ktr by pdi-to-adf. Builds the product dimension from ERP items and warehouse categories.",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_Lake_Parquet",
+                        "type": "DatasetReference"
+                    },
+                    "name": "ReadERPItems",
+                    "description": "PDI step Read ERP items"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "DS_larkspur_dw_Query",
+                        "type": "DatasetReference"
+                    },
+                    "name": "LookUpCategoryTable",
+                    "description": "PDI step Look up category table"
+                }
+            ],
+            "sinks": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_larkspur_dw_Table",
+                        "type": "DatasetReference"
+                    },
+                    "name": "WriteDimProduct",
+                    "description": "PDI step Write dim_product"
+                }
+            ],
+            "transformations": [
+                {
+                    "name": "LookUpCategoryMatch"
+                },
+                {
+                    "name": "LookUpCategoryDefaults"
+                },
+                {
+                    "name": "LookUpCategory"
+                },
+                {
+                    "name": "CleanSKUAndImageURL"
+                },
+                {
+                    "name": "SortBySKU"
+                }
+            ],
+            "scriptLines": [
+                "source(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tformat: 'parquet') ~> ReadERPItems",
+                "source(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tisolationLevel: 'READ_UNCOMMITTED',",
+                "\tquery: ('SELECT category_code AS lkp_category_code, category_key AS category_key, category_name AS category_name FROM dw.dim_category'),",
+                "\tformat: 'query') ~> LookUpCategoryTable",
+                "ReadERPItems, LookUpCategoryTable lookup(ReadERPItems@category_code == LookUpCategoryTable@lkp_category_code,",
+                "\tmultiple: false,",
+                "\tpickup: 'any',",
+                "\tbroadcast: 'auto') ~> LookUpCategoryMatch",
+                "LookUpCategoryMatch derive(category_key = coalesce(category_key, -1),",
+                "\t\tcategory_name = coalesce(category_name, 'Unknown')) ~> LookUpCategoryDefaults",
+                "LookUpCategoryDefaults select(mapColumn(",
+                "\t\titem_id,",
+                "\t\tsku,",
+                "\t\tproduct_name,",
+                "\t\tcategory_code,",
+                "\t\tlist_price,",
+                "\t\tcategory_key,",
+                "\t\tcategory_name",
+                "\t),",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true) ~> LookUpCategory",
+                "LookUpCategory derive(sku_clean = toString(null()),",
+                "\t\timage_url = toString(null())) ~> CleanSKUAndImageURL",
+                "CleanSKUAndImageURL sort(asc(sku_clean, true)) ~> SortBySKU",
+                "SortBySKU sink(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tdeletable:false,",
+                "\tinsertable:true,",
+                "\tupdateable:false,",
+                "\tupsertable:false,",
+                "\ttruncate:false,",
+                "\tformat: 'table',",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true,",
+                "\terrorHandlingOption: 'allErrors') ~> WriteDimProduct"
+            ]
+        }
+    }
+}

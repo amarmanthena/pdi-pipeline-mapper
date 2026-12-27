@@ -1,0 +1,1720 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "pdi-to-adf",
+    "version": "0.2.0"
+  },
+  "source": {
+    "base": "estate",
+    "mapper_schema_version": "1.0",
+    "jobs": 3,
+    "transformations": 6
+  },
+  "options": {
+    "factory": "adf-larkspur-pdi",
+    "lake_url": "https://REPLACE-WITH-LAKE-ACCOUNT.dfs.core.windows.net/",
+    "key_vault_url": "https://REPLACE-WITH-KEY-VAULT.vault.azure.net/",
+    "container": "pdi",
+    "time_zone": "UTC",
+    "start_time": "2027-01-01T00:00:00"
+  },
+  "hours_per_size": {
+    "S": 1.0,
+    "M": 4.0,
+    "L": 8.0,
+    "XL": 16.0
+  },
+  "summary": {
+    "items": 73,
+    "steps_and_entries": 56,
+    "by_rating": {
+      "as_is": 27,
+      "review": 42,
+      "rewrite": 4
+    },
+    "steps_and_entries_by_rating": {
+      "as_is": 27,
+      "review": 25,
+      "rewrite": 4
+    },
+    "hours": 209.0,
+    "hours_by_rating": {
+      "as_is": 27.0,
+      "review": 150.0,
+      "rewrite": 32.0
+    },
+    "adf_files": {
+      "dataflow": 6,
+      "dataset": 10,
+      "factory": 1,
+      "integrationRuntime": 1,
+      "linkedService": 7,
+      "pipeline": 3,
+      "trigger": 2
+    },
+    "checks": 0
+  },
+  "files": [
+    {
+      "path": "jobs/jb_load_stores.kjb",
+      "kind": "job",
+      "name": "jb_load_stores",
+      "adf_kind": "pipeline",
+      "adf_name": "jb_load_stores",
+      "items": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006"
+      ],
+      "rating": "review",
+      "hours": 12.0
+    },
+    {
+      "path": "jobs/jb_nightly_master.kjb",
+      "kind": "job",
+      "name": "jb_nightly_master",
+      "adf_kind": "pipeline",
+      "adf_name": "jb_nightly_master",
+      "items": [
+        "007",
+        "008",
+        "009",
+        "010",
+        "011",
+        "012",
+        "013",
+        "014",
+        "015",
+        "016",
+        "017",
+        "018",
+        "019"
+      ],
+      "rating": "review",
+      "hours": 28.0
+    },
+    {
+      "path": "jobs/jb_weekly_promo.kjb",
+      "kind": "job",
+      "name": "jb_weekly_promo",
+      "adf_kind": "pipeline",
+      "adf_name": "jb_weekly_promo",
+      "items": [
+        "020",
+        "021",
+        "022",
+        "023",
+        "024",
+        "025",
+        "026"
+      ],
+      "rating": "rewrite",
+      "hours": 30.0
+    },
+    {
+      "path": "transformations/tr_build_dim_product.ktr",
+      "kind": "transformation",
+      "name": "tr_build_dim_product",
+      "adf_kind": "dataflow",
+      "adf_name": "tr_build_dim_product",
+      "items": [
+        "027",
+        "028",
+        "029",
+        "030",
+        "031",
+        "032",
+        "033"
+      ],
+      "rating": "rewrite",
+      "hours": 26.0
+    },
+    {
+      "path": "transformations/tr_build_fact_sales.ktr",
+      "kind": "transformation",
+      "name": "tr_build_fact_sales",
+      "adf_kind": "dataflow",
+      "adf_name": "tr_build_fact_sales",
+      "items": [
+        "034",
+        "035",
+        "036",
+        "037",
+        "038",
+        "039",
+        "040",
+        "041",
+        "042",
+        "043",
+        "044"
+      ],
+      "rating": "review",
+      "hours": 29.0
+    },
+    {
+      "path": "transformations/tr_export_finance.ktr",
+      "kind": "transformation",
+      "name": "tr_export_finance",
+      "adf_kind": "dataflow",
+      "adf_name": "tr_export_finance",
+      "items": [
+        "045",
+        "046",
+        "047",
+        "048"
+      ],
+      "rating": "review",
+      "hours": 10.0
+    },
+    {
+      "path": "transformations/tr_legacy_promo_load.ktr",
+      "kind": "transformation",
+      "name": "tr_legacy_promo_load",
+      "adf_kind": "dataflow",
+      "adf_name": "tr_legacy_promo_load",
+      "items": [
+        "049",
+        "050",
+        "051",
+        "052",
+        "053"
+      ],
+      "rating": "rewrite",
+      "hours": 18.0
+    },
+    {
+      "path": "transformations/tr_load_pos_sales.ktr",
+      "kind": "transformation",
+      "name": "tr_load_pos_sales",
+      "adf_kind": "dataflow",
+      "adf_name": "tr_load_pos_sales",
+      "items": [
+        "054",
+        "055",
+        "056",
+        "057",
+        "058",
+        "059",
+        "060",
+        "061"
+      ],
+      "rating": "review",
+      "hours": 20.0
+    },
+    {
+      "path": "transformations/tr_load_store_master.ktr",
+      "kind": "transformation",
+      "name": "tr_load_store_master",
+      "adf_kind": "dataflow",
+      "adf_name": "tr_load_store_master",
+      "items": [
+        "062",
+        "063",
+        "064",
+        "065"
+      ],
+      "rating": "review",
+      "hours": 10.0
+    }
+  ],
+  "setup": [
+    "066",
+    "067",
+    "068",
+    "069",
+    "070",
+    "071",
+    "072",
+    "073"
+  ],
+  "items": [
+    {
+      "id": "001",
+      "file": "jobs/jb_load_stores.kjb",
+      "kind": "entry",
+      "name": "START",
+      "pdi_type": "SPECIAL",
+      "pdi_label": "Start",
+      "adf": "nothing (passes through)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "the pipeline's start"
+      ],
+      "todo": []
+    },
+    {
+      "id": "002",
+      "file": "jobs/jb_load_stores.kjb",
+      "kind": "entry",
+      "name": "POS file arrived?",
+      "pdi_type": "FILE_EXISTS",
+      "pdi_label": "File exists",
+      "adf": "Validation (file exists)",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "a Validation activity: it fails when the file is not there, so the failure hop still runs; it waits up to a minute where PDI checked once",
+        "the file now lives in the lake instead of a server folder"
+      ],
+      "todo": [
+        "set the timeout you want",
+        "point the path at the lake folder"
+      ]
+    },
+    {
+      "id": "003",
+      "file": "jobs/jb_load_stores.kjb",
+      "kind": "entry",
+      "name": "Load POS sales",
+      "pdi_type": "TRANS",
+      "pdi_label": "Transformation",
+      "adf": "Execute Data Flow tr_load_pos_sales",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "Execute Data Flow tr_load_pos_sales"
+      ],
+      "todo": []
+    },
+    {
+      "id": "004",
+      "file": "jobs/jb_load_stores.kjb",
+      "kind": "entry",
+      "name": "Load store master",
+      "pdi_type": "TRANS",
+      "pdi_label": "Transformation",
+      "adf": "Execute Data Flow tr_load_store_master",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "the entry became several activities; a failure hop only covers the data flow itself",
+        "Execute Data Flow tr_load_store_master"
+      ],
+      "todo": [
+        "check the failure path also covers the staging Copy activities"
+      ]
+    },
+    {
+      "id": "005",
+      "file": "jobs/jb_load_stores.kjb",
+      "kind": "entry",
+      "name": "Stop: no POS file",
+      "pdi_type": "ABORT",
+      "pdi_label": "Abort job",
+      "adf": "Fail",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a Fail activity with the same message"
+      ],
+      "todo": []
+    },
+    {
+      "id": "006",
+      "file": "jobs/jb_load_stores.kjb",
+      "kind": "test",
+      "name": "Test pipeline jb_load_stores against PDI",
+      "pdi_type": "test",
+      "pdi_label": "Parity test",
+      "adf": "pipeline jb_load_stores",
+      "rating": "review",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "run the PDI version and the ADF version on the same day's data and compare row counts and totals"
+      ],
+      "todo": [
+        "test against PDI"
+      ]
+    },
+    {
+      "id": "007",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "START",
+      "pdi_type": "SPECIAL",
+      "pdi_label": "Start",
+      "adf": "trigger TR_jb_nightly_master",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "the pipeline's start",
+        "the daily schedule becomes trigger TR_jb_nightly_master, created stopped, in UTC; PDI ran on the server's clock",
+        "the trigger passes the run date as LOAD_DATE, which PDI left blank"
+      ],
+      "todo": [
+        "set the time zone and start the trigger after testing",
+        "check whether the load expects today or yesterday"
+      ]
+    },
+    {
+      "id": "008",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "Set load variables",
+      "pdi_type": "SET_VARIABLES",
+      "pdi_label": "Set variables",
+      "adf": "Set Variable",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "Set Variable activities; called pipelines and data flows get the values as parameters"
+      ],
+      "todo": []
+    },
+    {
+      "id": "009",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "Load store data",
+      "pdi_type": "JOB",
+      "pdi_label": "Job",
+      "adf": "Execute Pipeline jb_load_stores",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "Execute Pipeline jb_load_stores, passing 2 parameters"
+      ],
+      "todo": []
+    },
+    {
+      "id": "010",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "Build product dimension",
+      "pdi_type": "TRANS",
+      "pdi_label": "Transformation",
+      "adf": "Execute Data Flow tr_build_dim_product",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "the entry became several activities; a failure hop only covers the data flow itself",
+        "Execute Data Flow tr_build_dim_product"
+      ],
+      "todo": [
+        "check the failure path also covers the staging Copy activities"
+      ]
+    },
+    {
+      "id": "011",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "Build daily sales facts",
+      "pdi_type": "TRANS",
+      "pdi_label": "Transformation",
+      "adf": "Execute Data Flow tr_build_fact_sales",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "Execute Data Flow tr_build_fact_sales"
+      ],
+      "todo": []
+    },
+    {
+      "id": "012",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "Export finance file",
+      "pdi_type": "TRANS",
+      "pdi_label": "Transformation",
+      "adf": "Execute Data Flow tr_export_finance",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "PDI passes FILE_PREFIX, which the transformation does not declare, so the value never arrived; the converter leaves it out",
+        "the transformation sets EXPORT_LAST_DATE for the job; the pipeline reads it from the data flow's cache sink output",
+        "Execute Data Flow tr_export_finance"
+      ],
+      "todo": [
+        "check whether the data flow needs it",
+        "check the expression after a test run"
+      ]
+    },
+    {
+      "id": "013",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "Log the load",
+      "pdi_type": "SQL",
+      "pdi_label": "SQL",
+      "adf": "Script on LS_larkspur_dw",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a Script activity on LS_larkspur_dw"
+      ],
+      "todo": []
+    },
+    {
+      "id": "014",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "Success",
+      "pdi_type": "SUCCESS",
+      "pdi_label": "Success",
+      "adf": "nothing (passes through)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "not needed: an ADF pipeline succeeds when its last activity does"
+      ],
+      "todo": []
+    },
+    {
+      "id": "015",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "Write failure to log",
+      "pdi_type": "WRITE_TO_LOG",
+      "pdi_label": "Write to log",
+      "adf": "Set Variable pdi_log",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "ADF has no log entry; the message goes into a pipeline variable, which shows in the run's output",
+        "PDI runs this when any of Load store data, Build product dimension, Build daily sales facts fails; ADF needs every dependency met, so it waits on Build daily sales facts failing or being skipped (the ADF generic error handling pattern)"
+      ],
+      "todo": [
+        "send it to Log Analytics or a table if you need it kept",
+        "check it also fires for failures earlier in the chain"
+      ]
+    },
+    {
+      "id": "016",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "Mail data ops",
+      "pdi_type": "MAIL",
+      "pdi_label": "Mail",
+      "adf": "Web activity to a Logic App",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "ADF has no mail activity; a Web activity posts the message to a Logic App that sends the mail",
+        "PDI attached the job log"
+      ],
+      "todo": [
+        "build the Logic App and keep its URL in Key Vault, since the URL carries a signature",
+        "link to the ADF run in the mail instead"
+      ]
+    },
+    {
+      "id": "017",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "Abort",
+      "pdi_type": "ABORT",
+      "pdi_label": "Abort job",
+      "adf": "Fail",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a Fail activity with the same message"
+      ],
+      "todo": []
+    },
+    {
+      "id": "018",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "entry",
+      "name": "Rebuild store cube",
+      "pdi_type": "SHELL",
+      "pdi_label": "Shell",
+      "adf": "nothing (never runs)",
+      "rating": "review",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "nothing reaches it from START, so it never runs in PDI; the converter left it out"
+      ],
+      "todo": [
+        "drop it, or wire it in and convert it"
+      ]
+    },
+    {
+      "id": "019",
+      "file": "jobs/jb_nightly_master.kjb",
+      "kind": "test",
+      "name": "Test pipeline jb_nightly_master against PDI",
+      "pdi_type": "test",
+      "pdi_label": "Parity test",
+      "adf": "pipeline jb_nightly_master",
+      "rating": "review",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "run the PDI version and the ADF version on the same day's data and compare row counts and totals"
+      ],
+      "todo": [
+        "test against PDI"
+      ]
+    },
+    {
+      "id": "020",
+      "file": "jobs/jb_weekly_promo.kjb",
+      "kind": "entry",
+      "name": "START",
+      "pdi_type": "SPECIAL",
+      "pdi_label": "Start",
+      "adf": "trigger TR_jb_weekly_promo",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "the pipeline's start",
+        "the weekly schedule becomes trigger TR_jb_weekly_promo, created stopped, in UTC; PDI ran on the server's clock"
+      ],
+      "todo": [
+        "set the time zone and start the trigger after testing"
+      ]
+    },
+    {
+      "id": "021",
+      "file": "jobs/jb_weekly_promo.kjb",
+      "kind": "entry",
+      "name": "Check promo database",
+      "pdi_type": "CHECK_DB_CONNECTIONS",
+      "pdi_label": "CHECK_DB_CONNECTIONS",
+      "adf": "nothing (passes through)",
+      "rating": "rewrite",
+      "size": "L",
+      "hours": 8.0,
+      "reasons": [
+        "CHECK_DB_CONNECTIONS has no converter yet and its settings were not read; the converter left it out and wired what follows to what came before it"
+      ],
+      "todo": [
+        "convert it by hand"
+      ]
+    },
+    {
+      "id": "022",
+      "file": "jobs/jb_weekly_promo.kjb",
+      "kind": "entry",
+      "name": "Download coupon file",
+      "pdi_type": "SFTP",
+      "pdi_label": "Get a file with SFTP",
+      "adf": "Copy (file transfer)",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "a Copy activity between LS_Sftp_sftp_coupon_partner_example and the lake; the password comes from Key Vault",
+        "PDI never sets PARTNER_SFTP_PASSWORD, so the password was always empty there"
+      ],
+      "todo": [
+        "add the secret to Key Vault and check the host key",
+        "put the real password in Key Vault"
+      ]
+    },
+    {
+      "id": "023",
+      "file": "jobs/jb_weekly_promo.kjb",
+      "kind": "entry",
+      "name": "Load promo calendar",
+      "pdi_type": "TRANS",
+      "pdi_label": "Transformation",
+      "adf": "Execute Data Flow tr_legacy_promo_load",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "Execute Data Flow tr_legacy_promo_load",
+        "a hop points at Promo done, which no longer exists; it is left out"
+      ],
+      "todo": [
+        "decide what should run there"
+      ]
+    },
+    {
+      "id": "024",
+      "file": "jobs/jb_weekly_promo.kjb",
+      "kind": "entry",
+      "name": "Clean up expired promos",
+      "pdi_type": "TRANS",
+      "pdi_label": "Transformation",
+      "adf": "placeholder Fail activity",
+      "rating": "rewrite",
+      "size": "L",
+      "hours": 8.0,
+      "reasons": [
+        "the transformation it runs (tr_promo_cleanup.ktr) was not found"
+      ],
+      "todo": [
+        "find the transformation, map and convert it, and swap this for Execute Data Flow"
+      ]
+    },
+    {
+      "id": "025",
+      "file": "jobs/jb_weekly_promo.kjb",
+      "kind": "entry",
+      "name": "Success",
+      "pdi_type": "SUCCESS",
+      "pdi_label": "Success",
+      "adf": "nothing (passes through)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "not needed: an ADF pipeline succeeds when its last activity does"
+      ],
+      "todo": []
+    },
+    {
+      "id": "026",
+      "file": "jobs/jb_weekly_promo.kjb",
+      "kind": "test",
+      "name": "Test pipeline jb_weekly_promo against PDI",
+      "pdi_type": "test",
+      "pdi_label": "Parity test",
+      "adf": "pipeline jb_weekly_promo",
+      "rating": "review",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "run the PDI version and the ADF version on the same day's data and compare row counts and totals"
+      ],
+      "todo": [
+        "test against PDI"
+      ]
+    },
+    {
+      "id": "027",
+      "file": "transformations/tr_build_dim_product.ktr",
+      "kind": "step",
+      "name": "Read ERP items",
+      "pdi_type": "TableInput",
+      "pdi_label": "Table input",
+      "adf": "Copy to lake, then source ReadERPItems",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "data flows can't read Oracle through a self-hosted integration runtime, so a Copy activity stages the query to the lake (staging/tr_build_dim_product/ReadERPItems) before the data flow runs"
+      ],
+      "todo": [
+        "check the staging Copy and its run time"
+      ]
+    },
+    {
+      "id": "028",
+      "file": "transformations/tr_build_dim_product.ktr",
+      "kind": "step",
+      "name": "Look up category",
+      "pdi_type": "DBLookup",
+      "pdi_label": "Database lookup",
+      "adf": "lookup LookUpCategory on dw.dim_category",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a Lookup that keeps the first match, with the same defaults when nothing matches"
+      ],
+      "todo": []
+    },
+    {
+      "id": "029",
+      "file": "transformations/tr_build_dim_product.ktr",
+      "kind": "step",
+      "name": "Clean SKU and image URL",
+      "pdi_type": "ScriptValueMod",
+      "pdi_label": "Modified JavaScript value",
+      "adf": "placeholder derived column CleanSKUAndImageURL",
+      "rating": "rewrite",
+      "size": "L",
+      "hours": 8.0,
+      "reasons": [
+        "JavaScript (5 lines) has no data flow equivalent; the converter left a Derived Column with empty sku_clean, image_url",
+        "the script also sets PRODUCT_COUNT",
+        "the script holds a typed-in key, which the converter did not copy"
+      ],
+      "todo": [
+        "rewrite the logic as data flow expressions, or move it to a notebook or Azure Function",
+        "decide whether the pipeline needs the value",
+        "keep the key in Key Vault"
+      ]
+    },
+    {
+      "id": "030",
+      "file": "transformations/tr_build_dim_product.ktr",
+      "kind": "step",
+      "name": "Sort by SKU",
+      "pdi_type": "SortRows",
+      "pdi_label": "Sort rows",
+      "adf": "sort SortBySKU (often not needed: ADF joins and lookups don't need sorted input)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a Sort transformation"
+      ],
+      "todo": []
+    },
+    {
+      "id": "031",
+      "file": "transformations/tr_build_dim_product.ktr",
+      "kind": "step",
+      "name": "Write dim_product",
+      "pdi_type": "TableOutput",
+      "pdi_label": "Table output",
+      "adf": "sink WriteDimProduct (dw.dim_product)",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "PDI sent failed rows to Write product errors; the sink continues on error instead",
+        "a sink to dw.dim_product on LS_larkspur_dw"
+      ],
+      "todo": [
+        "turn on Output rejected data in the sink and point it where Write product errors wrote"
+      ]
+    },
+    {
+      "id": "032",
+      "file": "transformations/tr_build_dim_product.ktr",
+      "kind": "step",
+      "name": "Write product errors",
+      "pdi_type": "TextFileOutput",
+      "pdi_label": "Text file output",
+      "adf": "rejected rows of Write dim_product's sink",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "took the error rows of Write dim_product; in ADF that is the sink's rejected-data output, not a separate sink"
+      ],
+      "todo": [
+        "turn on Output rejected data in Write dim_product's sink"
+      ]
+    },
+    {
+      "id": "033",
+      "file": "transformations/tr_build_dim_product.ktr",
+      "kind": "test",
+      "name": "Test data flow tr_build_dim_product against PDI",
+      "pdi_type": "test",
+      "pdi_label": "Parity test",
+      "adf": "data flow tr_build_dim_product",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "run the PDI version and the ADF version on the same day's data and compare row counts and totals"
+      ],
+      "todo": [
+        "test against PDI"
+      ]
+    },
+    {
+      "id": "034",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "kind": "step",
+      "name": "Clear the day",
+      "pdi_type": "ExecSQL",
+      "pdi_label": "Execute SQL script",
+      "adf": "pre-SQL script on Write fact_sales_daily",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "runs once before rows flow; the converter put it in the pre-SQL script of Write fact_sales_daily, which runs just before that sink writes"
+      ],
+      "todo": [
+        "check nothing else needs it to run earlier"
+      ]
+    },
+    {
+      "id": "035",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "kind": "step",
+      "name": "Read staged sales",
+      "pdi_type": "TableInput",
+      "pdi_label": "Table input",
+      "adf": "source ReadStagedSales (query on LS_larkspur_dw)",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "a data flow source that runs the same query on LS_larkspur_dw",
+        "reads REGION_CODE, which nothing in PDI sets; it becomes a data flow parameter with an empty default"
+      ],
+      "todo": [
+        "give REGION_CODE a real value"
+      ]
+    },
+    {
+      "id": "036",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "kind": "step",
+      "name": "Sort sales by store",
+      "pdi_type": "SortRows",
+      "pdi_label": "Sort rows",
+      "adf": "sort SortSalesByStore (often not needed: ADF joins and lookups don't need sorted input)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a Sort transformation"
+      ],
+      "todo": []
+    },
+    {
+      "id": "037",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "kind": "step",
+      "name": "Read stores",
+      "pdi_type": "TableInput",
+      "pdi_label": "Table input",
+      "adf": "source ReadStores (query on LS_larkspur_dw)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a data flow source that runs the same query on LS_larkspur_dw"
+      ],
+      "todo": []
+    },
+    {
+      "id": "038",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "kind": "step",
+      "name": "Join stores",
+      "pdi_type": "MergeJoin",
+      "pdi_label": "Merge join",
+      "adf": "join JoinStores",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "the hop from Sort sales by store is broken in PDI, so rows never reached the join; the converter wired the join's own left step setting instead",
+        "a Join; ADF does not need the inputs sorted"
+      ],
+      "todo": [
+        "confirm the left input"
+      ]
+    },
+    {
+      "id": "039",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "kind": "step",
+      "name": "Read products",
+      "pdi_type": "TableInput",
+      "pdi_label": "Table input",
+      "adf": "source ReadProducts (query on LS_larkspur_dw)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a data flow source that runs the same query on LS_larkspur_dw"
+      ],
+      "todo": []
+    },
+    {
+      "id": "040",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "kind": "step",
+      "name": "Look up product key",
+      "pdi_type": "StreamLookup",
+      "pdi_label": "Stream lookup",
+      "adf": "lookup LookUpProductKey",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a Lookup that keeps the first match, with the same defaults when nothing matches"
+      ],
+      "todo": []
+    },
+    {
+      "id": "041",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "kind": "step",
+      "name": "Daily totals",
+      "pdi_type": "GroupBy",
+      "pdi_label": "Group by",
+      "adf": "aggregate DailyTotals",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "an Aggregate with the same groups and totals"
+      ],
+      "todo": []
+    },
+    {
+      "id": "042",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "kind": "step",
+      "name": "Write fact_sales_daily",
+      "pdi_type": "TableOutput",
+      "pdi_label": "Table output",
+      "adf": "sink WriteFactSalesDaily (dw.fact_sales_daily)",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "PDI sent failed rows to Write fact errors; the sink continues on error instead",
+        "a sink to dw.fact_sales_daily on LS_larkspur_dw"
+      ],
+      "todo": [
+        "turn on Output rejected data in the sink and point it where Write fact errors wrote"
+      ]
+    },
+    {
+      "id": "043",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "kind": "step",
+      "name": "Write fact errors",
+      "pdi_type": "TextFileOutput",
+      "pdi_label": "Text file output",
+      "adf": "rejected rows of Write fact_sales_daily's sink",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "took the error rows of Write fact_sales_daily; in ADF that is the sink's rejected-data output, not a separate sink"
+      ],
+      "todo": [
+        "turn on Output rejected data in Write fact_sales_daily's sink"
+      ]
+    },
+    {
+      "id": "044",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "kind": "test",
+      "name": "Test data flow tr_build_fact_sales against PDI",
+      "pdi_type": "test",
+      "pdi_label": "Parity test",
+      "adf": "data flow tr_build_fact_sales",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "run the PDI version and the ADF version on the same day's data and compare row counts and totals"
+      ],
+      "todo": [
+        "test against PDI"
+      ]
+    },
+    {
+      "id": "045",
+      "file": "transformations/tr_export_finance.ktr",
+      "kind": "step",
+      "name": "Read daily sales",
+      "pdi_type": "TableInput",
+      "pdi_label": "Table input",
+      "adf": "source ReadDailySales (query on LS_larkspur_dw)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a data flow source that runs the same query on LS_larkspur_dw"
+      ],
+      "todo": []
+    },
+    {
+      "id": "046",
+      "file": "transformations/tr_export_finance.ktr",
+      "kind": "step",
+      "name": "Remember export date",
+      "pdi_type": "SetVariable",
+      "pdi_label": "Set variables",
+      "adf": "cache sink, then Set Variable in the pipeline",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "a cache sink hands the value back to the pipeline, which sets a pipeline variable from the data flow's output; PDI expects exactly one row here and this takes the first"
+      ],
+      "todo": [
+        "check the value arrives in the pipeline variable"
+      ]
+    },
+    {
+      "id": "047",
+      "file": "transformations/tr_export_finance.ktr",
+      "kind": "step",
+      "name": "Write finance file",
+      "pdi_type": "TextFileOutput",
+      "pdi_label": "Text file output",
+      "adf": "sink WriteFinanceFile (daily_sales_${LOAD_DATE}.csv)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a delimited text sink that writes one file to the lake"
+      ],
+      "todo": []
+    },
+    {
+      "id": "048",
+      "file": "transformations/tr_export_finance.ktr",
+      "kind": "test",
+      "name": "Test data flow tr_export_finance against PDI",
+      "pdi_type": "test",
+      "pdi_label": "Parity test",
+      "adf": "data flow tr_export_finance",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "run the PDI version and the ADF version on the same day's data and compare row counts and totals"
+      ],
+      "todo": [
+        "test against PDI"
+      ]
+    },
+    {
+      "id": "049",
+      "file": "transformations/tr_legacy_promo_load.ktr",
+      "kind": "step",
+      "name": "Read promo workbook",
+      "pdi_type": "ExcelInput",
+      "pdi_label": "ExcelInput",
+      "adf": "placeholder source ReadPromoWorkbook",
+      "rating": "rewrite",
+      "size": "L",
+      "hours": 8.0,
+      "reasons": [
+        "ExcelInput has no converter yet and its settings were not read (reads todo/tr_legacy_promo_load/ReadPromoWorkbook)"
+      ],
+      "todo": [
+        "build this source by hand (ADF has an Excel dataset, for example)"
+      ]
+    },
+    {
+      "id": "050",
+      "file": "transformations/tr_legacy_promo_load.ktr",
+      "kind": "step",
+      "name": "Write promo calendar",
+      "pdi_type": "TableOutput",
+      "pdi_label": "Table output",
+      "adf": "sink WritePromoCalendar (dbo.promo_calendar)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a sink to dbo.promo_calendar on LS_promo_db",
+        "truncates first, as PDI did"
+      ],
+      "todo": []
+    },
+    {
+      "id": "051",
+      "file": "transformations/tr_legacy_promo_load.ktr",
+      "kind": "step",
+      "name": "Read active promos",
+      "pdi_type": "TableInput",
+      "pdi_label": "Table input",
+      "adf": "source ReadActivePromos (query on LS_promo_db)",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "SELECT * reads whatever columns the table has today, so the data flow's schema can drift",
+        "a data flow source that runs the same query on LS_promo_db"
+      ],
+      "todo": [
+        "list the columns in the query"
+      ]
+    },
+    {
+      "id": "052",
+      "file": "transformations/tr_legacy_promo_load.ktr",
+      "kind": "step",
+      "name": "Write weekly promos",
+      "pdi_type": "TextFileOutput",
+      "pdi_label": "Text file output",
+      "adf": "sink WriteWeeklyPromos (weekly_promos.csv)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a delimited text sink that writes one file to the lake"
+      ],
+      "todo": []
+    },
+    {
+      "id": "053",
+      "file": "transformations/tr_legacy_promo_load.ktr",
+      "kind": "test",
+      "name": "Test data flow tr_legacy_promo_load against PDI",
+      "pdi_type": "test",
+      "pdi_label": "Parity test",
+      "adf": "data flow tr_legacy_promo_load",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "run the PDI version and the ADF version on the same day's data and compare row counts and totals"
+      ],
+      "todo": [
+        "test against PDI"
+      ]
+    },
+    {
+      "id": "054",
+      "file": "transformations/tr_load_pos_sales.ktr",
+      "kind": "step",
+      "name": "Read POS sales file",
+      "pdi_type": "TextFileInput",
+      "pdi_label": "Text file input",
+      "adf": "source ReadPOSSalesFile (DelimitedText on the lake)",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "a delimited text source on the lake",
+        "the file now lives in the lake instead of a server folder"
+      ],
+      "todo": [
+        "copy the files to the lake folder that the path maps to, or point the path variable at it"
+      ]
+    },
+    {
+      "id": "055",
+      "file": "transformations/tr_load_pos_sales.ktr",
+      "kind": "step",
+      "name": "Get batch id",
+      "pdi_type": "GetVariable",
+      "pdi_label": "Get variables",
+      "adf": "derived column GetBatchId (variables become data flow parameters)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a Derived Column that reads data flow parameters the pipeline passes in"
+      ],
+      "todo": []
+    },
+    {
+      "id": "056",
+      "file": "transformations/tr_load_pos_sales.ktr",
+      "kind": "step",
+      "name": "Line total",
+      "pdi_type": "Calculator",
+      "pdi_label": "Calculator",
+      "adf": "derived column LineTotal",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a Derived Column with the same calculations"
+      ],
+      "todo": []
+    },
+    {
+      "id": "057",
+      "file": "transformations/tr_load_pos_sales.ktr",
+      "kind": "step",
+      "name": "Quantity above zero?",
+      "pdi_type": "FilterRows",
+      "pdi_label": "Filter rows",
+      "adf": "conditional split QuantityAboveZero",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a Conditional Split with the true and false streams"
+      ],
+      "todo": []
+    },
+    {
+      "id": "058",
+      "file": "transformations/tr_load_pos_sales.ktr",
+      "kind": "step",
+      "name": "Write pos_sales",
+      "pdi_type": "TableOutput",
+      "pdi_label": "Table output",
+      "adf": "sink WritePosSales (stg.pos_sales)",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "PDI sent failed rows to Write load errors; the sink continues on error instead",
+        "a sink to stg.pos_sales on LS_larkspur_dw"
+      ],
+      "todo": [
+        "turn on Output rejected data in the sink and point it where Write load errors wrote"
+      ]
+    },
+    {
+      "id": "059",
+      "file": "transformations/tr_load_pos_sales.ktr",
+      "kind": "step",
+      "name": "Write rejected lines",
+      "pdi_type": "TextFileOutput",
+      "pdi_label": "Text file output",
+      "adf": "sink WriteRejectedLines (pos_rejects_${LOAD_DATE}.csv)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a delimited text sink that writes one file to the lake"
+      ],
+      "todo": []
+    },
+    {
+      "id": "060",
+      "file": "transformations/tr_load_pos_sales.ktr",
+      "kind": "step",
+      "name": "Write load errors",
+      "pdi_type": "TextFileOutput",
+      "pdi_label": "Text file output",
+      "adf": "rejected rows of Write pos_sales's sink",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "took the error rows of Write pos_sales; in ADF that is the sink's rejected-data output, not a separate sink"
+      ],
+      "todo": [
+        "turn on Output rejected data in Write pos_sales's sink"
+      ]
+    },
+    {
+      "id": "061",
+      "file": "transformations/tr_load_pos_sales.ktr",
+      "kind": "test",
+      "name": "Test data flow tr_load_pos_sales against PDI",
+      "pdi_type": "test",
+      "pdi_label": "Parity test",
+      "adf": "data flow tr_load_pos_sales",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "run the PDI version and the ADF version on the same day's data and compare row counts and totals"
+      ],
+      "todo": [
+        "test against PDI"
+      ]
+    },
+    {
+      "id": "062",
+      "file": "transformations/tr_load_store_master.ktr",
+      "kind": "step",
+      "name": "Read stores",
+      "pdi_type": "TableInput",
+      "pdi_label": "Table input",
+      "adf": "Copy to lake, then source ReadStores",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "SELECT * reads whatever columns the table has today, so the data flow's schema can drift",
+        "data flows can't read MySql through a self-hosted integration runtime, so a Copy activity stages the query to the lake (staging/tr_load_store_master/ReadStores) before the data flow runs"
+      ],
+      "todo": [
+        "list the columns in the query",
+        "check the staging Copy and its run time"
+      ]
+    },
+    {
+      "id": "063",
+      "file": "transformations/tr_load_store_master.ktr",
+      "kind": "step",
+      "name": "Pick store columns",
+      "pdi_type": "SelectValues",
+      "pdi_label": "Select values",
+      "adf": "select PickStoreColumns",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a Select with the same columns and renames"
+      ],
+      "todo": []
+    },
+    {
+      "id": "064",
+      "file": "transformations/tr_load_store_master.ktr",
+      "kind": "step",
+      "name": "Write dim_store",
+      "pdi_type": "TableOutput",
+      "pdi_label": "Table output",
+      "adf": "sink WriteDimStore (dw.dim_store)",
+      "rating": "as_is",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "a sink to dw.dim_store on LS_larkspur_dw",
+        "truncates first, as PDI did"
+      ],
+      "todo": []
+    },
+    {
+      "id": "065",
+      "file": "transformations/tr_load_store_master.ktr",
+      "kind": "test",
+      "name": "Test data flow tr_load_store_master against PDI",
+      "pdi_type": "test",
+      "pdi_label": "Parity test",
+      "adf": "data flow tr_load_store_master",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "run the PDI version and the ADF version on the same day's data and compare row counts and totals"
+      ],
+      "todo": [
+        "test against PDI"
+      ]
+    },
+    {
+      "id": "066",
+      "file": null,
+      "kind": "connection",
+      "name": "erp",
+      "pdi_type": "ORACLE",
+      "pdi_label": "Connection",
+      "adf": "linked service LS_erp",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "the password comes from Key Vault secret ERP-PASSWORD, as PDI read it from ERP_PASSWORD",
+        "Oracle stays on premises and is reached through the self-hosted runtime ir_selfhosted_pdi"
+      ],
+      "todo": [
+        "install the runtime where it can reach the database"
+      ]
+    },
+    {
+      "id": "067",
+      "file": null,
+      "kind": "connection",
+      "name": "larkspur_dw",
+      "pdi_type": "MSSQLNATIVE",
+      "pdi_label": "Connection",
+      "adf": "linked service LS_larkspur_dw",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "the password comes from Key Vault secret DW-PASSWORD, as PDI read it from DW_PASSWORD",
+        "the converter assumes this SQL Server database moves to Azure SQL Database"
+      ],
+      "todo": [
+        "if it stays on premises, switch to the SqlServer connector on the self-hosted runtime and stage data flow reads to the lake"
+      ]
+    },
+    {
+      "id": "068",
+      "file": null,
+      "kind": "connection",
+      "name": "promo_db",
+      "pdi_type": "MSSQLNATIVE",
+      "pdi_label": "Connection",
+      "adf": "linked service LS_promo_db",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "the password was typed into the PDI file; the linked service reads Key Vault secret PROMO-DB-PASSWORD instead",
+        "the converter assumes this SQL Server database moves to Azure SQL Database"
+      ],
+      "todo": [
+        "store the password in Key Vault as PROMO-DB-PASSWORD, and change it, since the old one was readable",
+        "if it stays on premises, switch to the SqlServer connector on the self-hosted runtime and stage data flow reads to the lake"
+      ]
+    },
+    {
+      "id": "069",
+      "file": null,
+      "kind": "connection",
+      "name": "store_ops",
+      "pdi_type": "MYSQL",
+      "pdi_label": "Connection",
+      "adf": "linked service LS_store_ops",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "the password was Kettle-obfuscated in the PDI file; the linked service reads Key Vault secret STORE-OPS-PASSWORD instead",
+        "MySql stays on premises and is reached through the self-hosted runtime ir_selfhosted_pdi"
+      ],
+      "todo": [
+        "store the password in Key Vault as STORE-OPS-PASSWORD, and change it, since the old one was readable",
+        "install the runtime where it can reach the database"
+      ]
+    },
+    {
+      "id": "070",
+      "file": null,
+      "kind": "setup",
+      "name": "Key Vault",
+      "pdi_type": "setup",
+      "pdi_label": "Setup",
+      "adf": "linked service LS_KeyVault",
+      "rating": "review",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "the linked services read 5 secrets from Key Vault: DW-PASSWORD, ERP-PASSWORD, PARTNER-SFTP-PASSWORD, PROMO-DB-PASSWORD, STORE-OPS-PASSWORD"
+      ],
+      "todo": [
+        "set the vault URL and add each secret"
+      ]
+    },
+    {
+      "id": "071",
+      "file": null,
+      "kind": "setup",
+      "name": "Lake",
+      "pdi_type": "setup",
+      "pdi_label": "Setup",
+      "adf": "linked service LS_Lake",
+      "rating": "review",
+      "size": "S",
+      "hours": 1.0,
+      "reasons": [
+        "PDI's server folders map into container pdi on one lake; the path variables keep their PDI values as defaults"
+      ],
+      "todo": [
+        "set the lake URL and the folder global parameters"
+      ]
+    },
+    {
+      "id": "072",
+      "file": null,
+      "kind": "setup",
+      "name": "Self-hosted runtime",
+      "pdi_type": "setup",
+      "pdi_label": "Setup",
+      "adf": "integration runtime ir_selfhosted_pdi",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "databases that stay on premises need a self-hosted integration runtime"
+      ],
+      "todo": [
+        "install it on a server that can reach them"
+      ]
+    },
+    {
+      "id": "073",
+      "file": null,
+      "kind": "setup",
+      "name": "Alert Logic App",
+      "pdi_type": "setup",
+      "pdi_label": "Setup",
+      "adf": "global parameter ALERT_WEBHOOK_URL",
+      "rating": "review",
+      "size": "M",
+      "hours": 4.0,
+      "reasons": [
+        "failure mails go through a Logic App that the factory calls"
+      ],
+      "todo": [
+        "build the Logic App and set ALERT_WEBHOOK_URL"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "name": "ALERT_TO",
+      "source": "kettle.properties",
+      "adf": [
+        "global parameter ALERT_TO"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "BATCH_ID",
+      "source": "set",
+      "adf": [
+        "parameter of pipeline jb_load_stores",
+        "variable in pipeline jb_nightly_master",
+        "parameter of data flow tr_load_pos_sales"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "DW_HOST",
+      "source": "kettle.properties",
+      "adf": [
+        "not used by anything converted"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "DW_PASSWORD",
+      "source": "kettle.properties",
+      "adf": [
+        "Key Vault secret DW-PASSWORD"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "ERP_HOST",
+      "source": "kettle.properties",
+      "adf": [
+        "not used by anything converted"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "ERP_PASSWORD",
+      "source": "kettle.properties",
+      "adf": [
+        "Key Vault secret ERP-PASSWORD"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "EXPORT_DIR",
+      "source": "kettle.properties",
+      "adf": [
+        "global parameter EXPORT_DIR"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "EXPORT_LAST_DATE",
+      "source": "set",
+      "adf": [
+        "variable in pipeline jb_nightly_master"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "FILE_PREFIX",
+      "source": "set",
+      "adf": [
+        "not used by anything converted"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "Internal.Entry.Current.Directory",
+      "source": "built in",
+      "adf": [
+        "not needed: the converter sets file paths itself"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "Internal.Job.Batch.ID",
+      "source": "built in",
+      "adf": [
+        "pipeline().RunId"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "LOAD_DATE",
+      "source": "parameter",
+      "adf": [
+        "parameter of pipeline jb_load_stores",
+        "parameter of pipeline jb_nightly_master",
+        "parameter of data flow tr_build_fact_sales",
+        "parameter of data flow tr_export_finance",
+        "parameter of data flow tr_load_pos_sales"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "PARTNER_SFTP_PASSWORD",
+      "source": "missing",
+      "adf": [
+        "not used by anything converted"
+      ],
+      "never_set": true
+    },
+    {
+      "name": "PRODUCT_COUNT",
+      "source": "set",
+      "adf": [
+        "not used by anything converted"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "REGION_CODE",
+      "source": "missing",
+      "adf": [
+        "parameter of pipeline jb_nightly_master",
+        "parameter of data flow tr_build_fact_sales"
+      ],
+      "never_set": true
+    },
+    {
+      "name": "RUN_LABEL",
+      "source": "set",
+      "adf": [
+        "variable in pipeline jb_nightly_master"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "STAGE_DIR",
+      "source": "kettle.properties",
+      "adf": [
+        "global parameter STAGE_DIR"
+      ],
+      "never_set": false
+    },
+    {
+      "name": "java.io.tmpdir",
+      "source": "built in",
+      "adf": [
+        "not needed: the converter sets file paths itself"
+      ],
+      "never_set": false
+    }
+  ],
+  "written": [
+    "dataflow/tr_build_dim_product.json",
+    "dataflow/tr_build_fact_sales.json",
+    "dataflow/tr_export_finance.json",
+    "dataflow/tr_legacy_promo_load.json",
+    "dataflow/tr_load_pos_sales.json",
+    "dataflow/tr_load_store_master.json",
+    "dataset/DS_Lake_Binary.json",
+    "dataset/DS_Lake_Csv.json",
+    "dataset/DS_Lake_Parquet.json",
+    "dataset/DS_Sftp_sftp_coupon_partner_example.json",
+    "dataset/DS_erp_Query.json",
+    "dataset/DS_larkspur_dw_Query.json",
+    "dataset/DS_larkspur_dw_Table.json",
+    "dataset/DS_promo_db_Query.json",
+    "dataset/DS_promo_db_Table.json",
+    "dataset/DS_store_ops_Query.json",
+    "factory/adf-larkspur-pdi.json",
+    "integrationRuntime/ir_selfhosted_pdi.json",
+    "linkedService/LS_KeyVault.json",
+    "linkedService/LS_Lake.json",
+    "linkedService/LS_Sftp_sftp_coupon_partner_example.json",
+    "linkedService/LS_erp.json",
+    "linkedService/LS_larkspur_dw.json",
+    "linkedService/LS_promo_db.json",
+    "linkedService/LS_store_ops.json",
+    "pipeline/jb_load_stores.json",
+    "pipeline/jb_nightly_master.json",
+    "pipeline/jb_weekly_promo.json",
+    "trigger/TR_jb_nightly_master.json",
+    "trigger/TR_jb_weekly_promo.json"
+  ],
+  "checks": []
+}

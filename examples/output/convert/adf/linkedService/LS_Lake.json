@@ -1,0 +1,13 @@
+{
+    "name": "LS_Lake",
+    "properties": {
+        "type": "AzureBlobFS",
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "description": "The lake that takes the place of the PDI server's folders. Uses the factory's managed identity.",
+        "typeProperties": {
+            "url": "https://REPLACE-WITH-LAKE-ACCOUNT.dfs.core.windows.net/"
+        }
+    }
+}

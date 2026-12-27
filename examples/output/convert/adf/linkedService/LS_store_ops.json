@@ -1,0 +1,25 @@
+{
+    "name": "LS_store_ops",
+    "properties": {
+        "type": "MySql",
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "description": "Converted from PDI connection store_ops (MYSQL).",
+        "typeProperties": {
+            "connectionString": "Server=storeops-db01.larkspur.example;Port=3306;Database=store_ops;UID=pdi_reader;SSLMode=1;",
+            "password": {
+                "type": "AzureKeyVaultSecret",
+                "store": {
+                    "referenceName": "LS_KeyVault",
+                    "type": "LinkedServiceReference"
+                },
+                "secretName": "STORE-OPS-PASSWORD"
+            }
+        },
+        "connectVia": {
+            "referenceName": "ir_selfhosted_pdi",
+            "type": "IntegrationRuntimeReference"
+        }
+    }
+}

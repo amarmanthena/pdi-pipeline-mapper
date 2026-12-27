@@ -1,0 +1,142 @@
+{
+    "name": "tr_build_fact_sales",
+    "properties": {
+        "type": "MappingDataFlow",
+        "folder": {
+            "name": "pdi/transformations"
+        },
+        "description": "Converted from PDI transformation transformations/tr_build_fact_sales.ktr by pdi-to-adf. Rolls the day's staged POS lines up to one row per store, product and day.",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_larkspur_dw_Query",
+                        "type": "DatasetReference"
+                    },
+                    "name": "ReadStagedSales",
+                    "description": "PDI step Read staged sales"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "DS_larkspur_dw_Query",
+                        "type": "DatasetReference"
+                    },
+                    "name": "ReadStores",
+                    "description": "PDI step Read stores"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "DS_larkspur_dw_Query",
+                        "type": "DatasetReference"
+                    },
+                    "name": "ReadProducts",
+                    "description": "PDI step Read products"
+                }
+            ],
+            "sinks": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_larkspur_dw_Table",
+                        "type": "DatasetReference"
+                    },
+                    "name": "WriteFactSalesDaily",
+                    "description": "PDI step Write fact_sales_daily"
+                }
+            ],
+            "transformations": [
+                {
+                    "name": "SortSalesByStore"
+                },
+                {
+                    "name": "JoinStoresRows"
+                },
+                {
+                    "name": "JoinStores"
+                },
+                {
+                    "name": "LookUpProductKeyMatch"
+                },
+                {
+                    "name": "LookUpProductKeyDefaults"
+                },
+                {
+                    "name": "LookUpProductKey"
+                },
+                {
+                    "name": "DailyTotals"
+                }
+            ],
+            "scriptLines": [
+                "parameters{",
+                "\tLOAD_DATE as string (''),",
+                "\tREGION_CODE as string ('')",
+                "}",
+                "source(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tisolationLevel: 'READ_UNCOMMITTED',",
+                "\tquery: (concat('SELECT store_id, sku, qty, line_total, CAST(sold_at AS date) AS sale_date FROM stg.pos_sales WHERE CAST(sold_at AS date) = \\'', $LOAD_DATE, '\\' AND store_id IN (SELECT store_id FROM dw.dim_store WHERE region_code = \\'', $REGION_CODE, '\\') ORDER BY store_id')),",
+                "\tformat: 'query') ~> ReadStagedSales",
+                "ReadStagedSales sort(asc(store_id, true)) ~> SortSalesByStore",
+                "source(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tisolationLevel: 'READ_UNCOMMITTED',",
+                "\tquery: ('SELECT store_id, store_key, region_code FROM dw.dim_store ORDER BY store_id'),",
+                "\tformat: 'query') ~> ReadStores",
+                "SortSalesByStore, ReadStores join(SortSalesByStore@store_id == ReadStores@store_id,",
+                "\tjoinType:'inner',",
+                "\tmatchType:'exact',",
+                "\tignoreSpaces: false,",
+                "\tbroadcast: 'auto') ~> JoinStoresRows",
+                "JoinStoresRows select(mapColumn(",
+                "\t\tstore_id = SortSalesByStore@store_id,",
+                "\t\tsku,",
+                "\t\tqty,",
+                "\t\tline_total,",
+                "\t\tsale_date,",
+                "\t\tstore_key,",
+                "\t\tregion_code",
+                "\t),",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true) ~> JoinStores",
+                "source(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tisolationLevel: 'READ_UNCOMMITTED',",
+                "\tquery: ('SELECT product_key, sku_clean AS sku FROM dw.dim_product'),",
+                "\tformat: 'query') ~> ReadProducts",
+                "JoinStores, ReadProducts lookup(JoinStores@sku == ReadProducts@sku,",
+                "\tmultiple: false,",
+                "\tpickup: 'any',",
+                "\tbroadcast: 'auto') ~> LookUpProductKeyMatch",
+                "LookUpProductKeyMatch derive(product_key = coalesce(product_key, -1)) ~> LookUpProductKeyDefaults",
+                "LookUpProductKeyDefaults select(mapColumn(",
+                "\t\tstore_id,",
+                "\t\tsku = JoinStores@sku,",
+                "\t\tqty,",
+                "\t\tline_total,",
+                "\t\tsale_date,",
+                "\t\tstore_key,",
+                "\t\tregion_code,",
+                "\t\tproduct_key",
+                "\t),",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true) ~> LookUpProductKey",
+                "LookUpProductKey aggregate(groupBy(store_key, product_key, sale_date),",
+                "\tunits = sum(qty),",
+                "\trevenue = sum(line_total),",
+                "\tline_count = count()) ~> DailyTotals",
+                "DailyTotals sink(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tdeletable:false,",
+                "\tinsertable:true,",
+                "\tupdateable:false,",
+                "\tupsertable:false,",
+                "\ttruncate:false,",
+                "\tformat: 'table',",
+                "\tpreSQLs:[concat('DELETE FROM dw.fact_sales_daily WHERE sale_date = \\'', $LOAD_DATE, '\\'')],",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true,",
+                "\terrorHandlingOption: 'allErrors') ~> WriteFactSalesDaily"
+            ]
+        }
+    }
+}

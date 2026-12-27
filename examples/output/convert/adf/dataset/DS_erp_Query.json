@@ -1,0 +1,15 @@
+{
+    "name": "DS_erp_Query",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_erp",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "type": "OracleTable",
+        "schema": [],
+        "typeProperties": {}
+    }
+}

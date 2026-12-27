@@ -15,12 +15,24 @@ jobs:
         python-version: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
+      - name: Check out adf-pipeline-mapper, which reads the converted factory back
+        uses: actions/checkout@v4
+        with:
+          repository: amarmanthena/adf-pipeline-mapper
+          ref: 0176e06528e733249e94a45f6e0759bb0ed4ac98
+          path: .adf-pipeline-mapper
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m unittest discover -s tests -v
+        env:
+          REQUIRE_ADF_MAPPER: "1"
       - name: Map the sample estate and one job in every format
         run: |
           python skills/pdi-pipeline-mapper/scripts/pdi_map.py examples/estate --format md > /dev/null
           python skills/pdi-pipeline-mapper/scripts/pdi_map.py examples/estate --format html > /dev/null
           python skills/pdi-pipeline-mapper/scripts/pdi_map.py examples/estate/jobs/jb_nightly_master.kjb --format json > /dev/null
+      - name: Convert the sample to ADF and read it back with adf-pipeline-mapper
+        run: |
+          python skills/pdi-to-adf/scripts/pdi_to_adf.py examples/estate --out converted --strict
+          python .adf-pipeline-mapper/skills/adf-pipeline-mapper/scripts/adf_map.py converted/adf --format md --strict > /dev/null

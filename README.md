@@ -2,10 +2,13 @@
 
 Point it at a Pentaho Data Integration (PDI, also called Kettle) job or a folder of jobs and transformations, and get one map of the estate: which job runs which sub-job and transformation, on which success and failure paths, which fields flow through every step, which variables are set and read where, and which tables and files each step reads and writes.
 It flags what will break before a run does (a broken hop, a missing sub-transformation, a variable nobody sets, a password typed into a connection), and it needs no Pentaho install and no repository login.
-It is the first step of moving a PDI estate to Azure Data Factory, Microsoft Fabric or dbt: you can't plan a move until you know what is there.
+Then it converts the estate into Azure Data Factory: one pipeline per job and one mapping data flow per
+transformation, written as ADF git JSON, with every step sorted into converts as is, needs review, or rewrite by
+hand, and a sized migration backlog.
 
 [![ci](https://github.com/amarmanthena/pdi-pipeline-mapper/actions/workflows/ci.yml/badge.svg)](https://github.com/amarmanthena/pdi-pipeline-mapper/actions/workflows/ci.yml)
 [![live demo](https://img.shields.io/badge/estate%20map-live%20demo-2e7d32)](https://amarmanthena.github.io/pdi-pipeline-mapper/)
+[![migration plan](https://img.shields.io/badge/migration%20plan-live%20demo-e67700)](https://amarmanthena.github.io/pdi-pipeline-mapper/convert/)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ## Run it
@@ -39,8 +42,8 @@ python skills/pdi-pipeline-mapper/scripts/pdi_map.py examples/estate --out map/
 | `--link "Label=URL"` | add a link to the page's header (repeatable) |
 | `--strict` | exit with code 1 if any error is found |
 
-To use it as a Claude skill, copy `skills/pdi-pipeline-mapper` into your skills folder (for Claude Code,
-`.claude/skills/`) and ask Claude about your estate. [`SKILL.md`](skills/pdi-pipeline-mapper/SKILL.md) tells Claude
+To use it as a Claude skill, copy `skills/pdi-pipeline-mapper` (and `skills/pdi-to-adf`, for the converter) into
+your skills folder (for Claude Code, `.claude/skills/`) and ask Claude about your estate. [`SKILL.md`](skills/pdi-pipeline-mapper/SKILL.md) tells Claude
 how to run it and read the result, and [`output-schema.md`](skills/pdi-pipeline-mapper/reference/output-schema.md)
 documents every field of the model.
 
@@ -62,7 +65,97 @@ The HTML page is one file with no outside scripts or fonts, so you can map your 
 
 [![Flow view of the daily sales facts transformation: the staged sales never reach the join, because the hop still names a sort step that was renamed](docs/fact-sales-flow.svg)](https://amarmanthena.github.io/pdi-pipeline-mapper/#f=transformations%2Ftr_build_fact_sales.ktr)
 
-GitHub Pages rebuilds the demo from `examples/estate` on every push.
+GitHub Pages rebuilds the demo from `examples/estate` on every push, together with the
+[migration plan](https://amarmanthena.github.io/pdi-pipeline-mapper/convert/) and a
+[map of the converted factory](https://amarmanthena.github.io/pdi-pipeline-mapper/convert/factory-map/) drawn by
+adf-pipeline-mapper.
+
+## Convert to Azure Data Factory
+
+```bash
+python skills/pdi-to-adf/scripts/pdi_to_adf.py examples/estate --out adf-migration/ --factory adf-larkspur-pdi
+python skills/pdi-to-adf/scripts/pdi_to_adf.py path/to/estate --format md        # the plan only, to stdout
+python skills/pdi-to-adf/scripts/pdi_to_adf.py path/to/estate --out out/ --strict  # exit 1 if a reference is broken
+```
+
+It reads the same model the mapper builds, so it takes the same inputs. `--out` writes:
+
+| Output | What it is |
+|---|---|
+| `adf/` | ADF git JSON: `pipeline/`, `dataflow/`, `dataset/`, `linkedService/`, `trigger/`, `integrationRuntime/` and `factory/`. Copy it into a factory's git folder, or point [adf-pipeline-mapper](https://github.com/amarmanthena/adf-pipeline-mapper) at it |
+| `backlog.csv` | one row per step, entry, connection, parity test and setup task: rating, size, hours, why and what to do |
+| `migration-plan.json` | the plan as data ([schema](skills/pdi-to-adf/reference/plan-schema.md)) |
+| `migration-plan.md`, `migration-plan.html` | the plan to read: totals, then every file and step, with the ADF JSON each became on the page |
+
+| Option | Use it to |
+|---|---|
+| `--factory NAME` | name the factory (default `adf-pdi-migration`) |
+| `--lake-url`, `--container` | the ADLS Gen2 account and container that take the place of the PDI server's folders |
+| `--key-vault-url` | the vault the linked services read passwords from |
+| `--time-zone` | the time zone for the triggers, as ADF names it (default UTC) |
+| `--hours S=1,M=4,L=8,XL=16` | change the hours per size |
+| `--title`, `--link`, `--map-url` | title the plan, add header links, and link each step to its place on the estate map |
+
+### How each step is rated
+
+| Rating | Means | Size |
+|---|---|---|
+| converts as is | the ADF version does the same thing; check it and test it | S, 1 hour |
+| needs review | converted, but something differs or needs deciding, and the plan says what | M, 4 hours |
+| rewrite by hand | no ADF equivalent; a placeholder holds its place so the rest still wires up | L, 8 hours, or XL for a long script |
+
+The backlog adds a parity test per pipeline (S) and data flow (M), run PDI and ADF on the same day's data and
+compare counts and totals, and the setup the factory needs once. Hours are planning estimates from the sizes, not
+a quote.
+
+### What the converter decides
+
+- **Variables.** `kettle.properties` values become global parameters, and its passwords become Key Vault secret
+  names. Job parameters become pipeline parameters. Variables a job sets become pipeline variables and pass down
+  as parameters, because ADF variables don't reach child pipelines. Every variable a transformation reads becomes
+  a data flow parameter. `${Internal.Job.Batch.ID}` becomes the run id.
+- **A variable set in a transformation** and read later in the job becomes a cache sink, and the pipeline sets a
+  variable from the data flow's output.
+- **Failure hops.** PDI runs a failure handler when any of the entries hopping to it fails; ADF waits for all of
+  its dependencies. When those entries form one chain, the handler waits on the last one failing or being skipped,
+  the ADF generic error handling pattern. Anything else is a rewrite.
+- **Connections.** SQL Server and PostgreSQL are assumed to move to Azure. Oracle, MySQL and the rest stay on
+  premises behind a self-hosted runtime, and since data flows can't use one, a Copy activity stages each read to
+  the lake before the data flow runs. Every password comes from Key Vault, and a password that PDI kept in its
+  file is flagged for a change.
+- **Steps.** Table input and output, file input and output, lookups, joins, filters (a split when both targets
+  are set), sorts, aggregates, selects, calculators and variable steps all have a data flow equivalent. An error
+  hop becomes the sink's error handling, and an Execute SQL step with no hops becomes the sink's pre-SQL script.
+  JavaScript and steps with no converter become placeholders rated rewrite.
+- **Entries.** Job and Transformation become Execute Pipeline and Execute Data Flow, SQL a Script activity, File
+  exists a Validation activity, Abort a Fail activity, Mail a Web activity to a Logic App (ADF has no mail
+  activity), and SFTP a Copy activity. A missing sub-file, a shell script or an evaluation becomes a Fail activity
+  that stops the run until it is rewritten. START schedules become triggers, created stopped.
+
+### The sample, converted
+
+The sample's 56 steps and entries come out 27 as is, 25 to review and 4 to rewrite: the JavaScript step, the
+Excel input, the check with no converter and the missing cleanup transformation. With tests and setup the backlog
+is 209 hours.
+
+| PDI file | Becomes | As is | Review | Rewrite | Hours |
+|---|---|---:|---:|---:|---:|
+| jb_nightly_master | pipeline, trigger at 02:30 | 6 | 6 | 0 | 28 |
+| jb_load_stores | pipeline | 3 | 2 | 0 | 12 |
+| jb_weekly_promo | pipeline, trigger on Mondays | 1 | 3 | 2 | 30 |
+| tr_build_fact_sales | data flow | 5 | 5 | 0 | 29 |
+| tr_build_dim_product | data flow, Oracle staged to the lake | 2 | 3 | 1 | 26 |
+| tr_load_pos_sales | data flow | 4 | 3 | 0 | 20 |
+| tr_legacy_promo_load | data flow | 2 | 1 | 1 | 18 |
+| tr_export_finance | data flow with a cache sink | 2 | 1 | 0 | 10 |
+| tr_load_store_master | data flow, MySQL staged to the lake | 2 | 1 | 0 | 10 |
+| setup | the 4 database connections, Key Vault, the lake, the runtime, the alert Logic App | | | | 26 |
+
+The planted problems carry through: the join behind the renamed sort is wired from the join's own settings and
+flagged, the unset `REGION_CODE` becomes a parameter with an empty default and a review item, and the parameter
+the transformation never declared is dropped and noted. [`examples/output/convert`](examples/output/convert) holds
+the converted factory and the plan, and the tests read the factory back with adf-pipeline-mapper's own parser:
+no errors and no warnings.
 
 ## What it maps
 
@@ -130,13 +223,15 @@ No password, key or token from a job, a transformation or `kettle.properties` re
 copies a password field into the model: it records where the secret lives instead. Secret-looking values in
 `kettle.properties` are replaced by `***`, and a last pass removes any known secret, any `Encrypted ...` value and
 any `password=...` style assignment still left in SQL, scripts or URLs. A test reads the sample's XML the way an
-attacker would, collects every secret in it, and checks that none appears in the JSON, Markdown or HTML. Host,
-database and user names stay, so check before you paste an output anywhere public.
+attacker would, collects every secret in it, and checks that none appears in the JSON, Markdown or HTML. The converter reads only that redacted model, so its
+ADF JSON, backlog and plan hold no secret either: linked services name a Key Vault secret instead, and the same
+test checks every file it writes. Host, database and user names stay, so check before you paste an output
+anywhere public.
 
 ## From PDI to ADF, Fabric and dbt
 
-This is the mapping the converter in the next release will use. Round one does not convert anything; it shows
-what there is to convert.
+The converter uses the Azure Data Factory column. The Fabric and dbt columns are the plan for the targets that
+come next.
 
 | PDI step or entry | Azure Data Factory | Microsoft Fabric | dbt |
 |---|---|---|---|
@@ -166,10 +261,8 @@ what there is to convert.
 
 ## Coming next
 
-Round two is the converter: one ADF pipeline per job and a Mapping Data Flow per transformation, written as ADF
-git JSON that [adf-pipeline-mapper](https://github.com/amarmanthena/adf-pipeline-mapper) can read back and check,
-with each step sorted into converts as is, needs review, or rewrite by hand (JavaScript steps above all), and a
-sized backlog. Fabric and dbt targets follow.
+Microsoft Fabric (pipelines and Dataflow Gen2) and dbt (sources, staging models and the jobs that run them) as
+targets for the same converter, and converters for more step types.
 
 ## Limits
 
@@ -181,6 +274,10 @@ sized backlog. Fabric and dbt targets follow.
 - Connections are matched by name. Two files that define `dw` differently are treated as one database.
 - Files in a Pentaho repository (database or Pentaho Server) are listed as references and not followed.
 - Expressions and variables are not evaluated, so file names keep `${PLACEHOLDERS}`.
+- The converted factory has not run in ADF. It passes the converter's reference checks and adf-pipeline-mapper's,
+  but data flow script is checked for its references, not compiled, and column types are left to schema drift.
+- Column lists after a `SELECT *` or a step with no handler are not known, so the converter skips the Select it
+  would add after a join or lookup, and says so.
 
 ## Related
 

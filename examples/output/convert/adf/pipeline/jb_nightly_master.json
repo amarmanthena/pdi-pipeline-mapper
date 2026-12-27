@@ -1,0 +1,419 @@
+{
+    "name": "jb_nightly_master",
+    "properties": {
+        "description": "Converted from PDI job jobs/jb_nightly_master.kjb by pdi-to-adf. Nightly store sales load: stores, products, daily facts and the finance export.",
+        "activities": [
+            {
+                "name": "Set load variables BATCH_ID",
+                "type": "SetVariable",
+                "dependsOn": [],
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "BATCH_ID",
+                    "value": {
+                        "value": "@pipeline().RunId",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "Set load variables RUN_LABEL",
+                "type": "SetVariable",
+                "dependsOn": [
+                    {
+                        "activity": "Set load variables BATCH_ID",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "RUN_LABEL",
+                    "value": {
+                        "value": "nightly-@{pipeline().parameters.LOAD_DATE}",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "Load store data",
+                "type": "ExecutePipeline",
+                "dependsOn": [
+                    {
+                        "activity": "Set load variables RUN_LABEL",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "jb_load_stores",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": true,
+                    "parameters": {
+                        "LOAD_DATE": {
+                            "value": "@pipeline().parameters.LOAD_DATE",
+                            "type": "Expression"
+                        },
+                        "BATCH_ID": {
+                            "value": "@variables('BATCH_ID')",
+                            "type": "Expression"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "Stage Read ERP items",
+                "type": "Copy",
+                "dependsOn": [
+                    {
+                        "activity": "Load store data",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "inputs": [
+                    {
+                        "referenceName": "DS_erp_Query",
+                        "type": "DatasetReference",
+                        "parameters": {}
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "DS_Lake_Parquet",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "FolderPath": "staging/tr_build_dim_product/ReadERPItems"
+                        }
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "OracleSource",
+                        "oracleReaderQuery": "SELECT i.item_id, i.sku, i.description AS product_name, i.category_code, i.list_price\nFROM erp.items i\nWHERE i.status = 'A'"
+                    },
+                    "sink": {
+                        "type": "ParquetSink",
+                        "storeSettings": {
+                            "type": "AzureBlobFSWriteSettings"
+                        },
+                        "formatSettings": {
+                            "type": "ParquetWriteSettings"
+                        }
+                    },
+                    "enableStaging": false
+                }
+            },
+            {
+                "name": "Build product dimension",
+                "type": "ExecuteDataFlow",
+                "dependsOn": [
+                    {
+                        "activity": "Stage Read ERP items",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataflow": {
+                        "referenceName": "tr_build_dim_product",
+                        "type": "DataFlowReference",
+                        "parameters": {},
+                        "datasetParameters": {
+                            "ReadERPItems": {
+                                "FolderPath": "staging/tr_build_dim_product/ReadERPItems"
+                            },
+                            "WriteDimProduct": {
+                                "SchemaName": "dw",
+                                "TableName": "dim_product"
+                            }
+                        }
+                    },
+                    "compute": {
+                        "coreCount": 8,
+                        "computeType": "General"
+                    },
+                    "traceLevel": "Fine"
+                }
+            },
+            {
+                "name": "Build daily sales facts",
+                "type": "ExecuteDataFlow",
+                "dependsOn": [
+                    {
+                        "activity": "Build product dimension",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataflow": {
+                        "referenceName": "tr_build_fact_sales",
+                        "type": "DataFlowReference",
+                        "parameters": {
+                            "LOAD_DATE": {
+                                "value": "'@{pipeline().parameters.LOAD_DATE}'",
+                                "type": "Expression"
+                            },
+                            "REGION_CODE": {
+                                "value": "'@{pipeline().parameters.REGION_CODE}'",
+                                "type": "Expression"
+                            }
+                        },
+                        "datasetParameters": {
+                            "WriteFactSalesDaily": {
+                                "SchemaName": "dw",
+                                "TableName": "fact_sales_daily"
+                            }
+                        }
+                    },
+                    "compute": {
+                        "coreCount": 8,
+                        "computeType": "General"
+                    },
+                    "traceLevel": "Fine"
+                }
+            },
+            {
+                "name": "Export finance file",
+                "type": "ExecuteDataFlow",
+                "dependsOn": [
+                    {
+                        "activity": "Build daily sales facts",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataflow": {
+                        "referenceName": "tr_export_finance",
+                        "type": "DataFlowReference",
+                        "parameters": {
+                            "LOAD_DATE": {
+                                "value": "'@{pipeline().parameters.LOAD_DATE}'",
+                                "type": "Expression"
+                            }
+                        },
+                        "datasetParameters": {
+                            "WriteFinanceFile": {
+                                "FolderPath": {
+                                    "value": "@{pipeline().globalParameters.EXPORT_DIR}/finance",
+                                    "type": "Expression"
+                                },
+                                "FileName": {
+                                    "value": "daily_sales_@{pipeline().parameters.LOAD_DATE}.csv",
+                                    "type": "Expression"
+                                },
+                                "Delimiter": ","
+                            }
+                        }
+                    },
+                    "compute": {
+                        "coreCount": 8,
+                        "computeType": "General"
+                    },
+                    "traceLevel": "Fine"
+                }
+            },
+            {
+                "name": "Set EXPORT_LAST_DATE from Export finance file",
+                "type": "SetVariable",
+                "dependsOn": [
+                    {
+                        "activity": "Export finance file",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "EXPORT_LAST_DATE",
+                    "value": {
+                        "value": "@string(activity('Export finance file').output.runStatus.output.RememberExportDateEXPORTLASTDATE.value[0].EXPORT_LAST_DATE)",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "Log the load",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Set EXPORT_LAST_DATE from Export finance file",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedServiceName": {
+                    "referenceName": "LS_larkspur_dw",
+                    "type": "LinkedServiceReference"
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "NonQuery",
+                            "text": {
+                                "value": "INSERT INTO etl.load_log (job_name, load_date, exported_through, status)\nVALUES ('jb_nightly_master', '@{pipeline().parameters.LOAD_DATE}', '@{variables('EXPORT_LAST_DATE')}', 'OK')",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "Write failure to log",
+                "type": "SetVariable",
+                "dependsOn": [
+                    {
+                        "activity": "Build daily sales facts",
+                        "dependencyConditions": [
+                            "Failed",
+                            "Skipped"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "pdi_log",
+                    "value": {
+                        "value": "Nightly load failed for @{pipeline().parameters.LOAD_DATE}",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "Mail data ops",
+                "type": "WebActivity",
+                "dependsOn": [
+                    {
+                        "activity": "Write failure to log",
+                        "dependencyConditions": [
+                            "Completed"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "method": "POST",
+                    "url": {
+                        "value": "@pipeline().globalParameters.ALERT_WEBHOOK_URL",
+                        "type": "Expression"
+                    },
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "value": "{\"to\":\"@{pipeline().globalParameters.ALERT_TO}\",\"subject\":\"Nightly load failed: @{pipeline().parameters.LOAD_DATE}\",\"pipeline\":\"@{pipeline().Pipeline}\",\"runId\":\"@{pipeline().RunId}\"}",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "Abort",
+                "type": "Fail",
+                "dependsOn": [
+                    {
+                        "activity": "Mail data ops",
+                        "dependencyConditions": [
+                            "Completed"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "message": "Nightly load stopped after a failure",
+                    "errorCode": "PDI_ABORT"
+                }
+            }
+        ],
+        "parameters": {
+            "LOAD_DATE": {
+                "type": "string",
+                "defaultValue": ""
+            },
+            "REGION_CODE": {
+                "type": "string",
+                "defaultValue": ""
+            }
+        },
+        "variables": {
+            "BATCH_ID": {
+                "type": "String"
+            },
+            "EXPORT_LAST_DATE": {
+                "type": "String"
+            },
+            "RUN_LABEL": {
+                "type": "String"
+            },
+            "pdi_log": {
+                "type": "String"
+            }
+        },
+        "folder": {
+            "name": "pdi/jobs"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ]
+    }
+}

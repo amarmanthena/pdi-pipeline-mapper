@@ -1,0 +1,92 @@
+{
+    "name": "tr_load_pos_sales",
+    "properties": {
+        "type": "MappingDataFlow",
+        "folder": {
+            "name": "pdi/transformations"
+        },
+        "description": "Converted from PDI transformation transformations/tr_load_pos_sales.ktr by pdi-to-adf. Reads the day's POS sales file from the store upload folder into staging.",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_Lake_Csv",
+                        "type": "DatasetReference"
+                    },
+                    "name": "ReadPOSSalesFile",
+                    "description": "PDI step Read POS sales file"
+                }
+            ],
+            "sinks": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_larkspur_dw_Table",
+                        "type": "DatasetReference"
+                    },
+                    "name": "WritePosSales",
+                    "description": "PDI step Write pos_sales"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "DS_Lake_Csv",
+                        "type": "DatasetReference"
+                    },
+                    "name": "WriteRejectedLines",
+                    "description": "PDI step Write rejected lines"
+                }
+            ],
+            "transformations": [
+                {
+                    "name": "GetBatchId"
+                },
+                {
+                    "name": "LineTotal"
+                },
+                {
+                    "name": "QuantityAboveZero@(Yes, No)"
+                }
+            ],
+            "scriptLines": [
+                "parameters{",
+                "\tBATCH_ID as string (''),",
+                "\tLOAD_DATE as string ('')",
+                "}",
+                "source(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tignoreNoFilesFound: false) ~> ReadPOSSalesFile",
+                "ReadPOSSalesFile derive(batch_id = $BATCH_ID,",
+                "\t\tload_date = $LOAD_DATE) ~> GetBatchId",
+                "GetBatchId derive(line_total = qty * unit_price) ~> LineTotal",
+                "LineTotal split(qty > 0,",
+                "\tdisjoint: false) ~> QuantityAboveZero@(Yes, No)",
+                "QuantityAboveZero@Yes sink(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tdeletable:false,",
+                "\tinsertable:true,",
+                "\tupdateable:false,",
+                "\tupsertable:false,",
+                "\ttruncate:false,",
+                "\tformat: 'table',",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true,",
+                "\terrorHandlingOption: 'allErrors') ~> WritePosSales",
+                "QuantityAboveZero@No sink(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tpartitionFileNames:[(concat('pos_rejects_', $LOAD_DATE, '.csv'))],",
+                "\tumask: 0022,",
+                "\tpreCommands: [],",
+                "\tpostCommands: [],",
+                "\tmapColumn(",
+                "\t\tstore_id,",
+                "\t\tregister_id,",
+                "\t\tsku,",
+                "\t\tqty,",
+                "\t\tsold_at",
+                "\t),",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true,",
+                "\tpartitionBy('hash', 1)) ~> WriteRejectedLines"
+            ]
+        }
+    }
+}

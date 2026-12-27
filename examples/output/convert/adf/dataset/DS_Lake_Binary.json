@@ -1,0 +1,37 @@
+{
+    "name": "DS_Lake_Binary",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_Lake",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "parameters": {
+            "FolderPath": {
+                "type": "string"
+            },
+            "FileName": {
+                "type": "string",
+                "defaultValue": ""
+            }
+        },
+        "type": "Binary",
+        "schema": [],
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileSystem": "pdi",
+                "folderPath": {
+                    "value": "@dataset().FolderPath",
+                    "type": "Expression"
+                },
+                "fileName": {
+                    "value": "@dataset().FileName",
+                    "type": "Expression"
+                }
+            }
+        }
+    }
+}

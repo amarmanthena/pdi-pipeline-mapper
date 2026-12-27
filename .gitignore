@@ -3,3 +3,5 @@ __pycache__/
 map/
 site/
 .venv/
+.adf-pipeline-mapper/
+converted/

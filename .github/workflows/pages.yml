@@ -18,18 +18,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check out adf-pipeline-mapper, to map the converted factory
+        uses: actions/checkout@v4
+        with:
+          repository: amarmanthena/adf-pipeline-mapper
+          ref: 0176e06528e733249e94a45f6e0759bb0ed4ac98
+          path: .adf-pipeline-mapper
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - run: python -m unittest discover -s tests
+        env:
+          REQUIRE_ADF_MAPPER: "1"
       - name: Map the sample estate into an interactive page
         run: |
           python skills/pdi-pipeline-mapper/scripts/pdi_map.py examples/estate --out site \
             --title "PDI estate map: invented Larkspur Retail" \
+            --link "Migration plan to ADF=convert/" \
             --link "Source on GitHub=https://github.com/amarmanthena/pdi-pipeline-mapper" \
             --link "adf-pipeline-mapper=https://amarmanthena.github.io/adf-pipeline-mapper/" \
             --link "ssrs-rdl-mapper=https://amarmanthena.github.io/ssrs-rdl-mapper/"
           mv site/pdi-map.html site/index.html
+      - name: Convert the sample to ADF, with its migration plan and a map of the converted factory
+        run: |
+          python skills/pdi-to-adf/scripts/pdi_to_adf.py examples/estate --out site/convert --factory adf-larkspur-pdi \
+            --title "PDI to ADF migration plan: invented Larkspur Retail" --map-url ../ \
+            --link "PDI estate map=../" \
+            --link "Converted factory in adf-pipeline-mapper=factory-map/" \
+            --link "Source on GitHub=https://github.com/amarmanthena/pdi-pipeline-mapper"
+          mv site/convert/migration-plan.html site/convert/index.html
+          mkdir -p site/convert/factory-map
+          python .adf-pipeline-mapper/skills/adf-pipeline-mapper/scripts/adf_map.py site/convert/adf --format html \
+            --title "Converted factory: adf-larkspur-pdi" --link "Migration plan=../" --link "PDI estate map=../../" \
+            > site/convert/factory-map/index.html
       - uses: actions/configure-pages@v6
         with:
           enablement: true

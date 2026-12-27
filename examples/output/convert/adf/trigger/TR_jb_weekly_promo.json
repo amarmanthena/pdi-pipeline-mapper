@@ -1,0 +1,39 @@
+{
+    "name": "TR_jb_weekly_promo",
+    "properties": {
+        "description": "Converted from the START schedule of PDI job jobs/jb_weekly_promo.kjb. Created stopped: start it once the pipeline is tested.",
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "runtimeState": "Stopped",
+        "type": "ScheduleTrigger",
+        "pipelines": [
+            {
+                "pipelineReference": {
+                    "referenceName": "jb_weekly_promo",
+                    "type": "PipelineReference"
+                },
+                "parameters": {}
+            }
+        ],
+        "typeProperties": {
+            "recurrence": {
+                "interval": 1,
+                "startTime": "2027-01-01T00:00:00",
+                "timeZone": "UTC",
+                "frequency": "Week",
+                "schedule": {
+                    "weekDays": [
+                        "Monday"
+                    ],
+                    "hours": [
+                        5
+                    ],
+                    "minutes": [
+                        0
+                    ]
+                }
+            }
+        }
+    }
+}

@@ -1,6 +1,6 @@
 # Job map: jb_weekly_promo
 
-Mapped by pdi-pipeline-mapper 0.1.0 (schema 1.0).
+Mapped by pdi-pipeline-mapper 0.2.0 (schema 1.0).
 
 | Jobs | Transformations | Job entries | Steps | Hops | Tables | Files | Variables | Errors | Warnings |
 |---|---|---|---|---|---|---|---|---|---|

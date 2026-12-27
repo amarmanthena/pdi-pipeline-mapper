@@ -1,0 +1,30 @@
+{
+    "name": "DS_Lake_Parquet",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_Lake",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "parameters": {
+            "FolderPath": {
+                "type": "string"
+            }
+        },
+        "type": "Parquet",
+        "schema": [],
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileSystem": "pdi",
+                "folderPath": {
+                    "value": "@dataset().FolderPath",
+                    "type": "Expression"
+                }
+            },
+            "compressionCodec": "snappy"
+        }
+    }
+}

@@ -1,0 +1,84 @@
+{
+    "name": "tr_legacy_promo_load",
+    "properties": {
+        "type": "MappingDataFlow",
+        "folder": {
+            "name": "pdi/transformations"
+        },
+        "description": "Converted from PDI transformation transformations/tr_legacy_promo_load.ktr by pdi-to-adf. Loads the marketing team's promo calendar workbook and exports this week's active promos.",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_Lake_Parquet",
+                        "type": "DatasetReference"
+                    },
+                    "name": "ReadPromoWorkbook",
+                    "description": "PDI step Read promo workbook"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "DS_promo_db_Query",
+                        "type": "DatasetReference"
+                    },
+                    "name": "ReadActivePromos",
+                    "description": "PDI step Read active promos"
+                }
+            ],
+            "sinks": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_promo_db_Table",
+                        "type": "DatasetReference"
+                    },
+                    "name": "WritePromoCalendar",
+                    "description": "PDI step Write promo calendar"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "DS_Lake_Csv",
+                        "type": "DatasetReference"
+                    },
+                    "name": "WriteWeeklyPromos",
+                    "description": "PDI step Write weekly promos"
+                }
+            ],
+            "transformations": [],
+            "scriptLines": [
+                "source(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tformat: 'parquet') ~> ReadPromoWorkbook",
+                "ReadPromoWorkbook sink(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tdeletable:false,",
+                "\tinsertable:true,",
+                "\tupdateable:false,",
+                "\tupsertable:false,",
+                "\ttruncate:true,",
+                "\tformat: 'table',",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true,",
+                "\terrorHandlingOption: 'stopOnFirstError') ~> WritePromoCalendar",
+                "source(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tisolationLevel: 'READ_UNCOMMITTED',",
+                "\tquery: ('SELECT * FROM dbo.promotions WHERE end_date >= GETDATE()'),",
+                "\tformat: 'query') ~> ReadActivePromos",
+                "ReadActivePromos sink(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tpartitionFileNames:[('weekly_promos.csv')],",
+                "\tumask: 0022,",
+                "\tpreCommands: [],",
+                "\tpostCommands: [],",
+                "\tmapColumn(",
+                "\t\tpromo_code,",
+                "\t\tstore_id,",
+                "\t\tdiscount_pct",
+                "\t),",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true,",
+                "\tpartitionBy('hash', 1)) ~> WriteWeeklyPromos"
+            ]
+        }
+    }
+}

@@ -7,9 +7,11 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "skills", "pdi-pipeline-mapper", "scripts")
+CONVERT_SCRIPTS = os.path.join(ROOT, "skills", "pdi-to-adf", "scripts")
 ESTATE = os.path.join(ROOT, "examples", "estate")
 OUTPUT = os.path.join(ROOT, "examples", "output")
 sys.path.insert(0, SCRIPTS)
+sys.path.insert(1, CONVERT_SCRIPTS)
 
 import pdi_core  # noqa: E402
 

@@ -22,7 +22,7 @@ from pdi_steps import STEP_HANDLERS, STEP_LABELS, flag, text
 
 SCHEMA_VERSION = "1.0"
 TOOL_NAME = "pdi-pipeline-mapper"
-TOOL_VERSION = "0.1.0"
+TOOL_VERSION = "0.2.0"
 
 SEVERITY_ORDER = {"error": 0, "warning": 1, "info": 2}
 

@@ -1,0 +1,25 @@
+{
+    "name": "LS_Sftp_sftp_coupon_partner_example",
+    "properties": {
+        "type": "Sftp",
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "typeProperties": {
+            "host": "sftp.coupon-partner.example",
+            "port": 22,
+            "authenticationType": "Basic",
+            "userName": "larkspur",
+            "password": {
+                "type": "AzureKeyVaultSecret",
+                "store": {
+                    "referenceName": "LS_KeyVault",
+                    "type": "LinkedServiceReference"
+                },
+                "secretName": "PARTNER-SFTP-PASSWORD"
+            },
+            "skipHostKeyValidation": false
+        },
+        "description": "Converted from PDI entry Download coupon file."
+    }
+}

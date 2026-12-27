@@ -1,0 +1,21 @@
+{
+    "name": "LS_promo_db",
+    "properties": {
+        "type": "AzureSqlDatabase",
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "description": "Converted from PDI connection promo_db (MSSQLNATIVE).",
+        "typeProperties": {
+            "connectionString": "Data Source=tcp:promo-sql.larkspur.example,1433;Initial Catalog=Promotions;User ID=promo_app;Encrypt=True;Connection Timeout=30",
+            "password": {
+                "type": "AzureKeyVaultSecret",
+                "store": {
+                    "referenceName": "LS_KeyVault",
+                    "type": "LinkedServiceReference"
+                },
+                "secretName": "PROMO-DB-PASSWORD"
+            }
+        }
+    }
+}

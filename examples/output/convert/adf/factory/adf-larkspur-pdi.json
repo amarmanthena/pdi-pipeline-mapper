@@ -1,0 +1,26 @@
+{
+    "name": "adf-larkspur-pdi",
+    "properties": {
+        "globalParameters": {
+            "ALERT_TO": {
+                "type": "String",
+                "value": "data-ops@larkspur.example"
+            },
+            "ALERT_WEBHOOK_URL": {
+                "type": "String",
+                "value": ""
+            },
+            "EXPORT_DIR": {
+                "type": "String",
+                "value": "/data/larkspur/export"
+            },
+            "STAGE_DIR": {
+                "type": "String",
+                "value": "/data/larkspur/stage"
+            }
+        }
+    },
+    "identity": {
+        "type": "SystemAssigned"
+    }
+}

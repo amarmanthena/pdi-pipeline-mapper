@@ -1,0 +1,48 @@
+{
+    "name": "DS_Lake_Csv",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_Lake",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "parameters": {
+            "FolderPath": {
+                "type": "string"
+            },
+            "FileName": {
+                "type": "string",
+                "defaultValue": ""
+            },
+            "Delimiter": {
+                "type": "string",
+                "defaultValue": ","
+            }
+        },
+        "type": "DelimitedText",
+        "schema": [],
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileSystem": "pdi",
+                "folderPath": {
+                    "value": "@dataset().FolderPath",
+                    "type": "Expression"
+                },
+                "fileName": {
+                    "value": "@dataset().FileName",
+                    "type": "Expression"
+                }
+            },
+            "columnDelimiter": {
+                "value": "@dataset().Delimiter",
+                "type": "Expression"
+            },
+            "escapeChar": "\\",
+            "firstRowAsHeader": true,
+            "quoteChar": "\""
+        }
+    }
+}

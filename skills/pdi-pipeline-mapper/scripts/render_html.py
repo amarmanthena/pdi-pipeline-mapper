@@ -587,6 +587,28 @@ function parseHash() {
   }
   return out;
 }
+let lastView = null;
+function newView(key) {
+  // a different graph starts at its top left, not at the old graph's scroll position
+  if (key === lastView) return;
+  lastView = key;
+  $("canvas").scrollTop = 0;
+  $("canvas").scrollLeft = 0;
+}
+function reveal(id) {
+  // scroll the canvas so the selected box is in view, centred when it was off screen
+  const canvas = $("canvas");
+  const node = id ? [...$("graph").querySelectorAll("g.node")].find(g => g.dataset.id === id) : null;
+  if (!node) return;
+  const m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(node.getAttribute("transform") || "");
+  if (!m) return;
+  const rect = node.querySelector("rect");
+  const x = +m[1], y = +m[2], w = +(rect && rect.getAttribute("width")) || 0, hgt = +(rect && rect.getAttribute("height")) || 0;
+  const bar = $("toolbar").offsetHeight || 0, vw = canvas.clientWidth, vh = canvas.clientHeight - bar;
+  if (!vw || !vh) return;
+  if (x < canvas.scrollLeft || x + w > canvas.scrollLeft + vw) canvas.scrollLeft = Math.max(0, x - (vw - w) / 2);
+  if (y < canvas.scrollTop || y + hgt > canvas.scrollTop + vh) canvas.scrollTop = Math.max(0, y - (vh - hgt) / 2);
+}
 function render() {
   const t = parseHash();
   const graph = $("graph"), bar = $("toolbar");
@@ -604,6 +626,8 @@ function render() {
           h("span", {}, h("i", {style: "border-color:var(--err);border-top-style:dashed"}), "error rows")));
     graph.appendChild(drawFlow(f, t.s));
     if (t.s) showItem(f, t.s); else showFile(f);
+    newView("f:" + f.path);
+    reveal(t.s);
   } else {
     bar.append(h("span", {class: "crumb"}, "Estate graph"), legendEstate);
     const sel = t.o ? "o:" + t.o : t.f ? "f:" + t.f : t.m ? "m:" + t.m : null;
@@ -612,6 +636,8 @@ function render() {
     else if (f) showFile(f);
     else if (t.m) showMissing(t.m);
     else showOverview();
+    newView("estate");
+    reveal(sel);
   }
   document.querySelectorAll("aside li").forEach(li => li.classList.toggle("sel", li.title === (t.o || t.f)));
 }

@@ -1,0 +1,32 @@
+{
+    "name": "DS_promo_db_Table",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_promo_db",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "parameters": {
+            "SchemaName": {
+                "type": "string"
+            },
+            "TableName": {
+                "type": "string"
+            }
+        },
+        "type": "AzureSqlTable",
+        "schema": [],
+        "typeProperties": {
+            "schema": {
+                "value": "@dataset().SchemaName",
+                "type": "Expression"
+            },
+            "table": {
+                "value": "@dataset().TableName",
+                "type": "Expression"
+            }
+        }
+    }
+}

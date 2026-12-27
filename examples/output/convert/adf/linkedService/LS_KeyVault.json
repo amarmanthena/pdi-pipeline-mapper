@@ -1,0 +1,12 @@
+{
+    "name": "LS_KeyVault",
+    "properties": {
+        "type": "AzureKeyVault",
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "typeProperties": {
+            "baseUrl": "https://REPLACE-WITH-KEY-VAULT.vault.azure.net/"
+        }
+    }
+}

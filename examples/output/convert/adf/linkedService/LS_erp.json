@@ -1,0 +1,25 @@
+{
+    "name": "LS_erp",
+    "properties": {
+        "type": "Oracle",
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "description": "Converted from PDI connection erp (ORACLE).",
+        "typeProperties": {
+            "connectionString": "Host=erp-db02.larkspur.example;Port=1521;Sid=ERPPROD;User Id=pdi_erp;",
+            "password": {
+                "type": "AzureKeyVaultSecret",
+                "store": {
+                    "referenceName": "LS_KeyVault",
+                    "type": "LinkedServiceReference"
+                },
+                "secretName": "ERP-PASSWORD"
+            }
+        },
+        "connectVia": {
+            "referenceName": "ir_selfhosted_pdi",
+            "type": "IntegrationRuntimeReference"
+        }
+    }
+}

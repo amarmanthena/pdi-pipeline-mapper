@@ -1,0 +1,15 @@
+{
+    "name": "DS_promo_db_Query",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_promo_db",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "type": "AzureSqlTable",
+        "schema": [],
+        "typeProperties": {}
+    }
+}

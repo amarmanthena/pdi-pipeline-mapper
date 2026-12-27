@@ -1,0 +1,15 @@
+{
+    "name": "DS_larkspur_dw_Query",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_larkspur_dw",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "type": "AzureSqlTable",
+        "schema": [],
+        "typeProperties": {}
+    }
+}

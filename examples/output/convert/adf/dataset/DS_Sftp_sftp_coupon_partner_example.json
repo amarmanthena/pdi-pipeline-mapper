@@ -1,0 +1,28 @@
+{
+    "name": "DS_Sftp_sftp_coupon_partner_example",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_Sftp_sftp_coupon_partner_example",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "parameters": {
+            "FolderPath": {
+                "type": "string"
+            }
+        },
+        "type": "Binary",
+        "schema": [],
+        "typeProperties": {
+            "location": {
+                "type": "SftpLocation",
+                "folderPath": {
+                    "value": "@dataset().FolderPath",
+                    "type": "Expression"
+                }
+            }
+        }
+    }
+}

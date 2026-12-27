@@ -5,11 +5,12 @@ import os
 import re
 import unittest
 import xml.etree.ElementTree as ET
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 from helpers import ESTATE, Estate, hop, kjb, ktr, start, step, jhop
 import pdi_core
 import pdi_map
+import pdi_to_adf
 
 SECRET_TAG = re.compile(r"password|passwd|passphrase|pwd|secret|token|apikey|api_key|keyfilepass", re.I)
 
@@ -21,6 +22,19 @@ def outputs(paths):
         with redirect_stdout(buf):
             pdi_map.main([*paths, "--format", fmt])
         texts.append(buf.getvalue())
+    return texts
+
+
+def converter_outputs(paths):
+    """Every file the converter writes: the ADF JSON, the backlog and the plan in each format."""
+    import tempfile
+    texts = []
+    with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+        pdi_to_adf.main([*paths, "--out", tmp])
+        for dirpath, _, names in os.walk(tmp):
+            for n in names:
+                with open(os.path.join(dirpath, n), encoding="utf-8") as fh:
+                    texts.append(fh.read())
     return texts
 
 
@@ -58,6 +72,14 @@ class RedactionTests(unittest.TestCase):
             for secret in secrets:
                 self.assertNotIn(secret, text)
 
+    def test_converter_output_has_no_secrets(self):
+        secrets = secrets_in(ESTATE)
+        texts = converter_outputs([ESTATE])
+        self.assertGreaterEqual(len(texts), 30)
+        for text in texts:
+            for secret in secrets:
+                self.assertNotIn(secret, text)
+
     def test_secrets_in_every_place_are_scrubbed(self):
         conn = ("<connection><name>c</name><server>h</server><type>POSTGRESQL</type><username>u</username>"
                 "<password>plainPass123</password><attributes><attribute><code>EXTRA_OPTION_POSTGRESQL.password</code>"
@@ -74,7 +96,7 @@ class RedactionTests(unittest.TestCase):
                   extra="<slaveservers><slaveserver><name>s</name><password>slavePass222</password></slaveserver>"
                         "</slaveservers>")
         with Estate({"t.ktr": trans, "j.kjb": job, "kettle.properties": "DB_SECRET=propSecret333\nHOST=x\n"}) as e:
-            texts = outputs([e.path()])
+            texts = outputs([e.path()]) + converter_outputs([e.path()])
             model = pdi_core.build_model([e.path()])
         for secret in ("plainPass123", "attrPass456", "sqlPass789", "jsTok3n!", "httpPass000", "2be98afc86aa7f2e4cb7",
                        "ftpPass111", "slavePass222", "propSecret333"):

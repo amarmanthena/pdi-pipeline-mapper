@@ -5,6 +5,38 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+### Added
+
+- `pdi-to-adf` skill and `pdi_to_adf.py`: converts a PDI estate into Azure Data Factory git JSON, one pipeline per
+  job and one mapping data flow per transformation, with the linked services, datasets, triggers, global
+  parameters and self-hosted runtime they need. It reads the mapper's model, so it takes the same inputs.
+- A converter per step type (22) and per job entry type (20), each in a registry like the mapper's. Steps and
+  entries with no converter become placeholders that keep the flow wired: an empty Derived Column or a parquet
+  source for steps, and a pass-through or a Fail activity for entries.
+- Every step, entry and connection is rated converts as is, needs review, or rewrite by hand, with the reasons and
+  what to do. The backlog adds a parity test per pipeline and data flow and the factory's setup, sized S, M, L or
+  XL (1, 4, 8 and 16 hours by default, `--hours` to change).
+- Outputs: `adf/` (ADF git JSON), `backlog.csv`, and the migration plan as JSON, Markdown and a self-contained
+  HTML page that shows the ADF JSON and data flow script behind each step.
+- Conversion rules for the cases ADF handles differently: PDI failure hops that fire on any failure (ADF waits on
+  the last entry of the chain failing or being skipped), variables set in a transformation and read by the job
+  (a cache sink and a Set Variable activity), on-premises databases that data flows can't reach (a staging Copy
+  to the lake), error hops (the sink's error handling), and Execute SQL steps with no hops (a pre-SQL script).
+- Passwords become Key Vault secret references; no credential reaches any output, and the redaction test now
+  checks every file the converter writes.
+- A self check of every reference in the converted factory (`--strict` exits with 1 on a broken one), and a test
+  that reads the converted sample back with adf-pipeline-mapper's own parser: no errors, no warnings.
+- The live demo also publishes the migration plan and a map of the converted factory drawn by adf-pipeline-mapper.
+- Golden files for the converted sample under `examples/output/convert`. 120 tests.
+
+### Fixed
+
+- The estate map kept the old scroll position when switching from the estate graph to a flow view, so the step
+  you clicked could start off screen. A new view now starts at the top left, and a selected step is scrolled into
+  view.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

@@ -1,0 +1,74 @@
+{
+    "name": "tr_export_finance",
+    "properties": {
+        "type": "MappingDataFlow",
+        "folder": {
+            "name": "pdi/transformations"
+        },
+        "description": "Converted from PDI transformation transformations/tr_export_finance.ktr by pdi-to-adf. Writes the day's sales by store to the finance team's export folder.",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_larkspur_dw_Query",
+                        "type": "DatasetReference"
+                    },
+                    "name": "ReadDailySales",
+                    "description": "PDI step Read daily sales"
+                }
+            ],
+            "sinks": [
+                {
+                    "name": "RememberExportDateEXPORTLASTDATE",
+                    "description": "cache sink that hands a value back to the pipeline"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "DS_Lake_Csv",
+                        "type": "DatasetReference"
+                    },
+                    "name": "WriteFinanceFile",
+                    "description": "PDI step Write finance file"
+                }
+            ],
+            "transformations": [
+                {
+                    "name": "RememberExportDateEXPORTLASTDATEValue"
+                }
+            ],
+            "scriptLines": [
+                "parameters{",
+                "\tLOAD_DATE as string ('')",
+                "}",
+                "source(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tisolationLevel: 'READ_UNCOMMITTED',",
+                "\tquery: (concat('SELECT f.sale_date, s.store_name, SUM(f.revenue) AS revenue, SUM(f.units) AS units FROM dw.fact_sales_daily f JOIN dw.dim_store s ON s.store_key = f.store_key WHERE f.sale_date = \\'', $LOAD_DATE, '\\' GROUP BY f.sale_date, s.store_name')),",
+                "\tformat: 'query') ~> ReadDailySales",
+                "ReadDailySales aggregate(EXPORT_LAST_DATE = first(sale_date)) ~> RememberExportDateEXPORTLASTDATEValue",
+                "RememberExportDateEXPORTLASTDATEValue sink(validateSchema: false,",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true,",
+                "\tstore: 'cache',",
+                "\tformat: 'inline',",
+                "\toutput: true,",
+                "\tsaveOrder: 1) ~> RememberExportDateEXPORTLASTDATE",
+                "ReadDailySales sink(allowSchemaDrift: true,",
+                "\tvalidateSchema: false,",
+                "\tpartitionFileNames:[(concat('daily_sales_', $LOAD_DATE, '.csv'))],",
+                "\tumask: 0022,",
+                "\tpreCommands: [],",
+                "\tpostCommands: [],",
+                "\tmapColumn(",
+                "\t\tsale_date,",
+                "\t\tstore_name,",
+                "\t\trevenue,",
+                "\t\tunits",
+                "\t),",
+                "\tskipDuplicateMapInputs: true,",
+                "\tskipDuplicateMapOutputs: true,",
+                "\tpartitionBy('hash', 1)) ~> WriteFinanceFile"
+            ]
+        }
+    }
+}

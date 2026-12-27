@@ -1,0 +1,15 @@
+{
+    "name": "DS_store_ops_Query",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_store_ops",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "type": "MySqlTable",
+        "schema": [],
+        "typeProperties": {}
+    }
+}

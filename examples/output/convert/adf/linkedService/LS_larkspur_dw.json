@@ -1,0 +1,21 @@
+{
+    "name": "LS_larkspur_dw",
+    "properties": {
+        "type": "AzureSqlDatabase",
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "description": "Converted from PDI connection larkspur_dw (MSSQLNATIVE).",
+        "typeProperties": {
+            "connectionString": "Data Source=tcp:larkspur-dw.database.example,1433;Initial Catalog=LarkspurDW;User ID=etl_pdi;Encrypt=True;Connection Timeout=30",
+            "password": {
+                "type": "AzureKeyVaultSecret",
+                "store": {
+                    "referenceName": "LS_KeyVault",
+                    "type": "LinkedServiceReference"
+                },
+                "secretName": "DW-PASSWORD"
+            }
+        }
+    }
+}

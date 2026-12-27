@@ -1,0 +1,41 @@
+{
+    "name": "TR_jb_nightly_master",
+    "properties": {
+        "description": "Converted from the START schedule of PDI job jobs/jb_nightly_master.kjb. Created stopped: start it once the pipeline is tested.",
+        "annotations": [
+            "pdi-to-adf"
+        ],
+        "runtimeState": "Stopped",
+        "type": "ScheduleTrigger",
+        "pipelines": [
+            {
+                "pipelineReference": {
+                    "referenceName": "jb_nightly_master",
+                    "type": "PipelineReference"
+                },
+                "parameters": {
+                    "LOAD_DATE": {
+                        "value": "@formatDateTime(trigger().scheduledTime, 'yyyy-MM-dd')",
+                        "type": "Expression"
+                    }
+                }
+            }
+        ],
+        "typeProperties": {
+            "recurrence": {
+                "interval": 1,
+                "startTime": "2027-01-01T00:00:00",
+                "timeZone": "UTC",
+                "frequency": "Day",
+                "schedule": {
+                    "hours": [
+                        2
+                    ],
+                    "minutes": [
+                        30
+                    ]
+                }
+            }
+        }
+    }
+}
