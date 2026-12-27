@@ -1,0 +1,4501 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "pdi-pipeline-mapper",
+    "version": "0.1.0"
+  },
+  "base": "estate",
+  "roots": [
+    "jobs/jb_nightly_master.kjb",
+    "jobs/jb_weekly_promo.kjb"
+  ],
+  "summary": {
+    "jobs": 3,
+    "transformations": 6,
+    "entries": 23,
+    "steps": 33,
+    "hops": 47,
+    "connections": 4,
+    "tables": 10,
+    "files_read_or_written": 7,
+    "variables": 18,
+    "missing_files": 1,
+    "unknown_step_types": 1,
+    "issues": {
+      "error": 7,
+      "warning": 10,
+      "info": 2
+    }
+  },
+  "files": {
+    "jobs/jb_load_stores.kjb": {
+      "kind": "job",
+      "path": "jobs/jb_load_stores.kjb",
+      "name": "jb_load_stores",
+      "description": "Checks that the stores uploaded their POS files, then loads sales and the store list.",
+      "parameters": [
+        {
+          "name": "LOAD_DATE",
+          "default": "",
+          "description": "Business date to load"
+        }
+      ],
+      "connections": [],
+      "entries": [
+        {
+          "name": "START",
+          "type": "SPECIAL",
+          "label": "Start",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": true,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "start": true,
+            "schedule": {
+              "type": "none",
+              "repeat": false
+            }
+          },
+          "call": null,
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 40,
+            "y": 140
+          }
+        },
+        {
+          "name": "POS file arrived?",
+          "type": "FILE_EXISTS",
+          "label": "File exists",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [
+            {
+              "kind": "file",
+              "name": "${STAGE_DIR}/pos/sales_${LOAD_DATE}.csv",
+              "key": "file:${STAGE_DIR}/pos/sales_${LOAD_DATE}.csv"
+            }
+          ],
+          "writes": [],
+          "details": {
+            "file": "${STAGE_DIR}/pos/sales_${LOAD_DATE}.csv"
+          },
+          "call": null,
+          "variables_read": [
+            "LOAD_DATE",
+            "STAGE_DIR"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 200,
+            "y": 140
+          }
+        },
+        {
+          "name": "Load POS sales",
+          "type": "TRANS",
+          "label": "Transformation",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "run_each_row": false,
+            "params_from_previous": false,
+            "wait_for_finish": true,
+            "run_configuration": "Pentaho local",
+            "log_file": null
+          },
+          "call": "transformations/tr_load_pos_sales.ktr",
+          "variables_read": [
+            "Internal.Entry.Current.Directory",
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 380,
+            "y": 140
+          },
+          "on_failure": null
+        },
+        {
+          "name": "Load store master",
+          "type": "TRANS",
+          "label": "Transformation",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "run_each_row": false,
+            "params_from_previous": false,
+            "wait_for_finish": true,
+            "run_configuration": "Pentaho local",
+            "log_file": null
+          },
+          "call": "transformations/tr_load_store_master.ktr",
+          "variables_read": [
+            "Internal.Entry.Current.Directory"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 560,
+            "y": 140
+          },
+          "on_failure": null
+        },
+        {
+          "name": "Stop: no POS file",
+          "type": "ABORT",
+          "label": "Abort job",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "message": "No POS file for ${LOAD_DATE}"
+          },
+          "call": null,
+          "variables_read": [
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 200,
+            "y": 280
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "START",
+          "to": "POS file arrived?",
+          "enabled": true,
+          "condition": "unconditional",
+          "broken": false
+        },
+        {
+          "from": "POS file arrived?",
+          "to": "Load POS sales",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "Load POS sales",
+          "to": "Load store master",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "POS file arrived?",
+          "to": "Stop: no POS file",
+          "enabled": true,
+          "condition": "failure",
+          "broken": false
+        }
+      ],
+      "calls": [
+        {
+          "entry": "Load POS sales",
+          "kind": "transformation",
+          "filename": "${Internal.Entry.Current.Directory}/../transformations/tr_load_pos_sales.ktr",
+          "method": "filename",
+          "parameters": [
+            {
+              "name": "LOAD_DATE",
+              "value": "${LOAD_DATE}",
+              "from_field": ""
+            }
+          ],
+          "pass_all": true,
+          "path": "transformations/tr_load_pos_sales.ktr",
+          "status": "found"
+        },
+        {
+          "entry": "Load store master",
+          "kind": "transformation",
+          "filename": "${Internal.Entry.Current.Directory}/../transformations/tr_load_store_master.ktr",
+          "method": "filename",
+          "parameters": [],
+          "pass_all": true,
+          "path": "transformations/tr_load_store_master.ktr",
+          "status": "found"
+        }
+      ],
+      "called_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "entry": "Load store data"
+        }
+      ],
+      "parse_error": null,
+      "issue_count": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      }
+    },
+    "jobs/jb_nightly_master.kjb": {
+      "kind": "job",
+      "path": "jobs/jb_nightly_master.kjb",
+      "name": "jb_nightly_master",
+      "description": "Nightly store sales load: stores, products, daily facts and the finance export.",
+      "parameters": [
+        {
+          "name": "LOAD_DATE",
+          "default": "",
+          "description": "Business date to load, yyyy-MM-dd"
+        }
+      ],
+      "connections": [
+        {
+          "name": "larkspur_dw",
+          "type": "MSSQLNATIVE",
+          "access": "Native",
+          "host": "${DW_HOST}",
+          "database": "LarkspurDW",
+          "port": "1433",
+          "username": "etl_pdi",
+          "password": {
+            "present": true,
+            "kind": "variable",
+            "variables": [
+              "DW_PASSWORD"
+            ]
+          },
+          "variables_read": [
+            "DW_HOST",
+            "DW_PASSWORD"
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "name": "START",
+          "type": "SPECIAL",
+          "label": "Start",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": true,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "start": true,
+            "schedule": {
+              "type": "daily",
+              "repeat": false,
+              "at": "02:30"
+            }
+          },
+          "call": null,
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 40,
+            "y": 160
+          }
+        },
+        {
+          "name": "Set load variables",
+          "type": "SET_VARIABLES",
+          "label": "Set variables",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "variables": [
+              {
+                "name": "BATCH_ID",
+                "value": "${Internal.Job.Batch.ID}",
+                "scope": "root job"
+              },
+              {
+                "name": "RUN_LABEL",
+                "value": "nightly-${LOAD_DATE}",
+                "scope": "root job"
+              }
+            ],
+            "replace_variables": true
+          },
+          "call": null,
+          "variables_read": [
+            "Internal.Job.Batch.ID",
+            "LOAD_DATE"
+          ],
+          "variables_set": [
+            {
+              "name": "BATCH_ID",
+              "scope": "root job"
+            },
+            {
+              "name": "RUN_LABEL",
+              "scope": "root job"
+            }
+          ],
+          "secrets": [],
+          "gui": {
+            "x": 180,
+            "y": 160
+          }
+        },
+        {
+          "name": "Load store data",
+          "type": "JOB",
+          "label": "Job",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "run_each_row": false,
+            "params_from_previous": false,
+            "wait_for_finish": true,
+            "run_configuration": "Pentaho local",
+            "log_file": null
+          },
+          "call": "jobs/jb_load_stores.kjb",
+          "variables_read": [
+            "Internal.Entry.Current.Directory",
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 340,
+            "y": 160
+          },
+          "on_failure": [
+            "Write failure to log"
+          ]
+        },
+        {
+          "name": "Build product dimension",
+          "type": "TRANS",
+          "label": "Transformation",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "run_each_row": false,
+            "params_from_previous": false,
+            "wait_for_finish": true,
+            "run_configuration": "Pentaho local",
+            "log_file": null
+          },
+          "call": "transformations/tr_build_dim_product.ktr",
+          "variables_read": [
+            "Internal.Entry.Current.Directory"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 500,
+            "y": 160
+          },
+          "on_failure": [
+            "Write failure to log"
+          ]
+        },
+        {
+          "name": "Build daily sales facts",
+          "type": "TRANS",
+          "label": "Transformation",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "run_each_row": false,
+            "params_from_previous": false,
+            "wait_for_finish": true,
+            "run_configuration": "Pentaho local",
+            "log_file": null
+          },
+          "call": "transformations/tr_build_fact_sales.ktr",
+          "variables_read": [
+            "Internal.Entry.Current.Directory",
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 660,
+            "y": 160
+          },
+          "on_failure": [
+            "Write failure to log"
+          ]
+        },
+        {
+          "name": "Export finance file",
+          "type": "TRANS",
+          "label": "Transformation",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "run_each_row": false,
+            "params_from_previous": false,
+            "wait_for_finish": true,
+            "run_configuration": "Pentaho local",
+            "log_file": null
+          },
+          "call": "transformations/tr_export_finance.ktr",
+          "variables_read": [
+            "Internal.Entry.Current.Directory",
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 820,
+            "y": 160
+          },
+          "on_failure": null
+        },
+        {
+          "name": "Log the load",
+          "type": "SQL",
+          "label": "SQL",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": "larkspur_dw",
+          "sql": "INSERT INTO etl.load_log (job_name, load_date, exported_through, status)\nVALUES ('jb_nightly_master', '${LOAD_DATE}', '${EXPORT_LAST_DATE}', 'OK')",
+          "reads": [],
+          "writes": [
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "etl.load_log",
+              "key": "larkspur_dw:etl.load_log"
+            }
+          ],
+          "details": {
+            "variables_replaced": true,
+            "single_statement": false
+          },
+          "call": null,
+          "variables_read": [
+            "EXPORT_LAST_DATE",
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 980,
+            "y": 160
+          }
+        },
+        {
+          "name": "Success",
+          "type": "SUCCESS",
+          "label": "Success",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {},
+          "call": null,
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 1140,
+            "y": 160
+          }
+        },
+        {
+          "name": "Write failure to log",
+          "type": "WRITE_TO_LOG",
+          "label": "Write to log",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "level": "Error",
+            "subject": "jb_nightly_master",
+            "message": "Nightly load failed for ${LOAD_DATE}"
+          },
+          "call": null,
+          "variables_read": [
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 500,
+            "y": 320
+          }
+        },
+        {
+          "name": "Mail data ops",
+          "type": "MAIL",
+          "label": "Mail",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "server": "smtp.larkspur.example",
+            "port": "587",
+            "to": "${ALERT_TO}",
+            "cc": "",
+            "subject": "Nightly load failed: ${LOAD_DATE}",
+            "authentication": true,
+            "user": "etl-alerts@larkspur.example",
+            "secure": "TLS",
+            "attach_log": true
+          },
+          "call": null,
+          "variables_read": [
+            "ALERT_TO",
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [
+            {
+              "field": "auth_password",
+              "present": true,
+              "kind": "plain_text"
+            }
+          ],
+          "gui": {
+            "x": 660,
+            "y": 320
+          }
+        },
+        {
+          "name": "Abort",
+          "type": "ABORT",
+          "label": "Abort job",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "message": "Nightly load stopped after a failure"
+          },
+          "call": null,
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 820,
+            "y": 320
+          }
+        },
+        {
+          "name": "Rebuild store cube",
+          "type": "SHELL",
+          "label": "Shell",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "file": "/opt/larkspur/bin/rebuild_store_cube.sh",
+            "inline_script": false,
+            "script": "",
+            "work_directory": "/opt/larkspur"
+          },
+          "call": null,
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 980,
+            "y": 320
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "START",
+          "to": "Set load variables",
+          "enabled": true,
+          "condition": "unconditional",
+          "broken": false
+        },
+        {
+          "from": "Set load variables",
+          "to": "Load store data",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "Load store data",
+          "to": "Build product dimension",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "Build product dimension",
+          "to": "Build daily sales facts",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "Build daily sales facts",
+          "to": "Export finance file",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "Export finance file",
+          "to": "Log the load",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "Log the load",
+          "to": "Success",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "Load store data",
+          "to": "Write failure to log",
+          "enabled": true,
+          "condition": "failure",
+          "broken": false
+        },
+        {
+          "from": "Build product dimension",
+          "to": "Write failure to log",
+          "enabled": true,
+          "condition": "failure",
+          "broken": false
+        },
+        {
+          "from": "Build daily sales facts",
+          "to": "Write failure to log",
+          "enabled": true,
+          "condition": "failure",
+          "broken": false
+        },
+        {
+          "from": "Write failure to log",
+          "to": "Mail data ops",
+          "enabled": true,
+          "condition": "unconditional",
+          "broken": false
+        },
+        {
+          "from": "Mail data ops",
+          "to": "Abort",
+          "enabled": true,
+          "condition": "unconditional",
+          "broken": false
+        }
+      ],
+      "calls": [
+        {
+          "entry": "Load store data",
+          "kind": "job",
+          "filename": "${Internal.Entry.Current.Directory}/jb_load_stores.kjb",
+          "method": "filename",
+          "parameters": [
+            {
+              "name": "LOAD_DATE",
+              "value": "${LOAD_DATE}",
+              "from_field": ""
+            }
+          ],
+          "pass_all": true,
+          "path": "jobs/jb_load_stores.kjb",
+          "status": "found"
+        },
+        {
+          "entry": "Build product dimension",
+          "kind": "transformation",
+          "filename": "${Internal.Entry.Current.Directory}/../transformations/tr_build_dim_product.ktr",
+          "method": "filename",
+          "parameters": [],
+          "pass_all": true,
+          "path": "transformations/tr_build_dim_product.ktr",
+          "status": "found"
+        },
+        {
+          "entry": "Build daily sales facts",
+          "kind": "transformation",
+          "filename": "${Internal.Entry.Current.Directory}/../transformations/tr_build_fact_sales.ktr",
+          "method": "filename",
+          "parameters": [
+            {
+              "name": "LOAD_DATE",
+              "value": "${LOAD_DATE}",
+              "from_field": ""
+            }
+          ],
+          "pass_all": true,
+          "path": "transformations/tr_build_fact_sales.ktr",
+          "status": "found"
+        },
+        {
+          "entry": "Export finance file",
+          "kind": "transformation",
+          "filename": "${Internal.Entry.Current.Directory}/../transformations/tr_export_finance.ktr",
+          "method": "filename",
+          "parameters": [
+            {
+              "name": "LOAD_DATE",
+              "value": "${LOAD_DATE}",
+              "from_field": ""
+            },
+            {
+              "name": "FILE_PREFIX",
+              "value": "larkspur_",
+              "from_field": ""
+            }
+          ],
+          "pass_all": true,
+          "path": "transformations/tr_export_finance.ktr",
+          "status": "found"
+        }
+      ],
+      "called_by": [],
+      "parse_error": null,
+      "issue_count": {
+        "error": 1,
+        "warning": 3,
+        "info": 0
+      }
+    },
+    "jobs/jb_weekly_promo.kjb": {
+      "kind": "job",
+      "path": "jobs/jb_weekly_promo.kjb",
+      "name": "jb_weekly_promo",
+      "description": "Monday promo refresh: partner coupon file, promo calendar and the weekly promo export.",
+      "parameters": [],
+      "connections": [],
+      "entries": [
+        {
+          "name": "START",
+          "type": "SPECIAL",
+          "label": "Start",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": true,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "start": true,
+            "schedule": {
+              "type": "weekly",
+              "repeat": false,
+              "at": "05:00",
+              "day": "Monday"
+            }
+          },
+          "call": null,
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 40,
+            "y": 140
+          }
+        },
+        {
+          "name": "Check promo database",
+          "type": "CHECK_DB_CONNECTIONS",
+          "label": "CHECK_DB_CONNECTIONS",
+          "known": false,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {},
+          "call": null,
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 200,
+            "y": 140
+          }
+        },
+        {
+          "name": "Download coupon file",
+          "type": "SFTP",
+          "label": "Get a file with SFTP",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "server": "sftp.coupon-partner.example",
+            "port": "22",
+            "user": "larkspur",
+            "remote_directory": "/outbound",
+            "local_directory": "${STAGE_DIR}/promo",
+            "wildcard": "coupons_.*\\.csv"
+          },
+          "call": null,
+          "variables_read": [
+            "PARTNER_SFTP_PASSWORD",
+            "STAGE_DIR"
+          ],
+          "variables_set": [],
+          "secrets": [
+            {
+              "field": "password",
+              "present": true,
+              "kind": "variable",
+              "variables": [
+                "PARTNER_SFTP_PASSWORD"
+              ]
+            }
+          ],
+          "gui": {
+            "x": 360,
+            "y": 140
+          }
+        },
+        {
+          "name": "Load promo calendar",
+          "type": "TRANS",
+          "label": "Transformation",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "run_each_row": false,
+            "params_from_previous": false,
+            "wait_for_finish": true,
+            "run_configuration": "Pentaho local",
+            "log_file": null
+          },
+          "call": "transformations/tr_legacy_promo_load.ktr",
+          "variables_read": [
+            "Internal.Entry.Current.Directory"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 520,
+            "y": 140
+          },
+          "on_failure": [
+            "Promo done"
+          ]
+        },
+        {
+          "name": "Clean up expired promos",
+          "type": "TRANS",
+          "label": "Transformation",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {
+            "run_each_row": false,
+            "params_from_previous": false,
+            "wait_for_finish": true,
+            "run_configuration": "Pentaho local",
+            "log_file": null
+          },
+          "call": "transformations/tr_promo_cleanup.ktr",
+          "variables_read": [
+            "Internal.Entry.Current.Directory"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 680,
+            "y": 140
+          },
+          "on_failure": null
+        },
+        {
+          "name": "Success",
+          "type": "SUCCESS",
+          "label": "Success",
+          "known": true,
+          "description": "",
+          "copies": 1,
+          "start": false,
+          "parallel": false,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "details": {},
+          "call": null,
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "gui": {
+            "x": 840,
+            "y": 140
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "START",
+          "to": "Check promo database",
+          "enabled": true,
+          "condition": "unconditional",
+          "broken": false
+        },
+        {
+          "from": "Check promo database",
+          "to": "Download coupon file",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "Download coupon file",
+          "to": "Load promo calendar",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "Load promo calendar",
+          "to": "Clean up expired promos",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "Clean up expired promos",
+          "to": "Success",
+          "enabled": true,
+          "condition": "success",
+          "broken": false
+        },
+        {
+          "from": "Load promo calendar",
+          "to": "Promo done",
+          "enabled": true,
+          "condition": "failure",
+          "broken": true
+        }
+      ],
+      "calls": [
+        {
+          "entry": "Load promo calendar",
+          "kind": "transformation",
+          "filename": "${Internal.Entry.Current.Directory}/../transformations/tr_legacy_promo_load.ktr",
+          "method": "filename",
+          "parameters": [],
+          "pass_all": true,
+          "path": "transformations/tr_legacy_promo_load.ktr",
+          "status": "found"
+        },
+        {
+          "entry": "Clean up expired promos",
+          "kind": "transformation",
+          "filename": "${Internal.Entry.Current.Directory}/../transformations/tr_promo_cleanup.ktr",
+          "method": "filename",
+          "parameters": [],
+          "pass_all": true,
+          "path": "transformations/tr_promo_cleanup.ktr",
+          "status": "missing"
+        }
+      ],
+      "called_by": [],
+      "parse_error": null,
+      "issue_count": {
+        "error": 2,
+        "warning": 1,
+        "info": 1
+      }
+    },
+    "transformations/tr_build_dim_product.ktr": {
+      "kind": "transformation",
+      "path": "transformations/tr_build_dim_product.ktr",
+      "name": "tr_build_dim_product",
+      "description": "Builds the product dimension from ERP items and warehouse categories.",
+      "parameters": [],
+      "connections": [
+        {
+          "name": "larkspur_dw",
+          "type": "MSSQLNATIVE",
+          "access": "Native",
+          "host": "${DW_HOST}",
+          "database": "LarkspurDW",
+          "port": "1433",
+          "username": "etl_pdi",
+          "password": {
+            "present": true,
+            "kind": "variable",
+            "variables": [
+              "DW_PASSWORD"
+            ]
+          },
+          "variables_read": [
+            "DW_HOST",
+            "DW_PASSWORD"
+          ]
+        },
+        {
+          "name": "erp",
+          "type": "ORACLE",
+          "access": "Native",
+          "host": "${ERP_HOST}",
+          "database": "ERPPROD",
+          "port": "1521",
+          "username": "pdi_erp",
+          "password": {
+            "present": true,
+            "kind": "variable",
+            "variables": [
+              "ERP_PASSWORD"
+            ]
+          },
+          "variables_read": [
+            "ERP_HOST",
+            "ERP_PASSWORD"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "Read ERP items",
+          "type": "TableInput",
+          "label": "Table input",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "erp",
+          "sql": "SELECT i.item_id, i.sku, i.description AS product_name, i.category_code, i.list_price\nFROM erp.items i\nWHERE i.status = 'A'",
+          "reads": [
+            {
+              "kind": "table",
+              "connection": "erp",
+              "name": "erp.items",
+              "key": "erp:erp.items"
+            }
+          ],
+          "writes": [],
+          "fields_in": [],
+          "fields_out": [
+            "item_id",
+            "sku",
+            "product_name",
+            "category_code",
+            "list_price"
+          ],
+          "fields_complete": true,
+          "details": {
+            "select_star": false,
+            "variables_replaced": true,
+            "execute_each_row": false,
+            "limit": "0",
+            "info_step": null
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 80,
+            "y": 140
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Look up category",
+          "type": "DBLookup",
+          "label": "Database lookup",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "larkspur_dw",
+          "sql": null,
+          "reads": [
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "dw.dim_category",
+              "key": "larkspur_dw:dw.dim_category"
+            }
+          ],
+          "writes": [],
+          "fields_in": [
+            "item_id",
+            "sku",
+            "product_name",
+            "category_code",
+            "list_price"
+          ],
+          "fields_out": [
+            "item_id",
+            "sku",
+            "product_name",
+            "category_code",
+            "list_price",
+            "category_key",
+            "category_name"
+          ],
+          "fields_complete": true,
+          "details": {
+            "schema": "dw",
+            "table": "dim_category",
+            "keys": [
+              {
+                "stream": "category_code",
+                "column": "category_code",
+                "condition": "="
+              }
+            ],
+            "values": [
+              {
+                "column": "category_key",
+                "as": "category_key",
+                "default": "-1"
+              },
+              {
+                "column": "category_name",
+                "as": "category_name",
+                "default": "Unknown"
+              }
+            ],
+            "cached": true,
+            "fail_on_multiple": false,
+            "eat_row_on_failure": false
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 260,
+            "y": 140
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Clean SKU and image URL",
+          "type": "ScriptValueMod",
+          "label": "Modified JavaScript value",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [
+            "item_id",
+            "sku",
+            "product_name",
+            "category_code",
+            "list_price",
+            "category_key",
+            "category_name"
+          ],
+          "fields_out": [
+            "item_id",
+            "sku",
+            "product_name",
+            "category_code",
+            "list_price",
+            "category_key",
+            "category_name",
+            "sku_clean",
+            "image_url"
+          ],
+          "fields_complete": true,
+          "details": {
+            "scripts": [
+              {
+                "name": "Script 1",
+                "type": "0",
+                "script": "// Normalise the SKU and build the product image link\nvar sku_clean = sku.toUpperCase().replace(/\\s+/g, \"\");\nvar apiKey = \"***\";\nvar image_url = \"https://cdn.larkspur.example/img/\" + sku_clean + \".jpg?key=\" + apiKey;\nsetVariable(\"PRODUCT_COUNT\", getProcessCount(\"r\"), \"r\");\n"
+              }
+            ],
+            "new_fields": [
+              "sku_clean",
+              "image_url"
+            ],
+            "replaced_fields": {},
+            "compatibility_mode": false,
+            "lines": 6
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [
+            {
+              "name": "PRODUCT_COUNT",
+              "scope": "root job"
+            }
+          ],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 440,
+            "y": 140
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Sort by SKU",
+          "type": "SortRows",
+          "label": "Sort rows",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [
+            "item_id",
+            "sku",
+            "product_name",
+            "category_code",
+            "list_price",
+            "category_key",
+            "category_name",
+            "sku_clean",
+            "image_url"
+          ],
+          "fields_out": [
+            "item_id",
+            "sku",
+            "product_name",
+            "category_code",
+            "list_price",
+            "category_key",
+            "category_name",
+            "sku_clean",
+            "image_url"
+          ],
+          "fields_complete": true,
+          "details": {
+            "keys": [
+              {
+                "field": "sku_clean",
+                "ascending": true
+              }
+            ],
+            "unique_rows": false,
+            "sort_size": "1000000"
+          },
+          "targets": {},
+          "variables_read": [
+            "java.io.tmpdir"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 620,
+            "y": 140
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Write dim_product",
+          "type": "TableOutput",
+          "label": "Table output",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "larkspur_dw",
+          "sql": null,
+          "reads": [],
+          "writes": [
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "dw.dim_product",
+              "key": "larkspur_dw:dw.dim_product"
+            }
+          ],
+          "fields_in": [
+            "item_id",
+            "sku",
+            "product_name",
+            "category_code",
+            "list_price",
+            "category_key",
+            "category_name",
+            "sku_clean",
+            "image_url"
+          ],
+          "fields_out": [
+            "item_id",
+            "sku",
+            "product_name",
+            "category_code",
+            "list_price",
+            "category_key",
+            "category_name",
+            "sku_clean",
+            "image_url"
+          ],
+          "fields_complete": true,
+          "details": {
+            "schema": "dw",
+            "table": "dim_product",
+            "truncate": false,
+            "commit_size": "1000",
+            "specify_fields": false,
+            "columns": [],
+            "use_batch": true
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": {
+            "target": "Write product errors",
+            "enabled": true,
+            "error_fields": [
+              "error_count",
+              "error_description",
+              "error_fields",
+              "error_code"
+            ],
+            "max_errors": null
+          },
+          "gui": {
+            "x": 800,
+            "y": 140
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Write product errors",
+          "type": "TextFileOutput",
+          "label": "Text file output",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [
+            {
+              "kind": "file",
+              "name": "${STAGE_DIR}/errors/dim_product_errors.csv",
+              "key": "file:${STAGE_DIR}/errors/dim_product_errors.csv"
+            }
+          ],
+          "fields_in": [
+            "item_id",
+            "sku",
+            "product_name",
+            "category_code",
+            "list_price",
+            "category_key",
+            "category_name",
+            "sku_clean",
+            "image_url",
+            "error_count",
+            "error_description",
+            "error_fields",
+            "error_code"
+          ],
+          "fields_out": [
+            "item_id",
+            "sku",
+            "product_name",
+            "category_code",
+            "list_price",
+            "category_key",
+            "category_name",
+            "sku_clean",
+            "image_url",
+            "error_count",
+            "error_description",
+            "error_fields",
+            "error_code"
+          ],
+          "fields_complete": true,
+          "details": {
+            "file": "${STAGE_DIR}/errors/dim_product_errors.csv",
+            "separator": ",",
+            "header": true,
+            "append": false,
+            "add_date": false,
+            "add_time": false,
+            "split_every": "0",
+            "columns": [
+              "sku",
+              "error_description"
+            ]
+          },
+          "targets": {},
+          "variables_read": [
+            "STAGE_DIR"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 980,
+            "y": 140
+          },
+          "fields_lookup": null
+        }
+      ],
+      "hops": [
+        {
+          "from": "Read ERP items",
+          "to": "Look up category",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Look up category",
+          "to": "Clean SKU and image URL",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Clean SKU and image URL",
+          "to": "Sort by SKU",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Sort by SKU",
+          "to": "Write dim_product",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Write dim_product",
+          "to": "Write product errors",
+          "enabled": true,
+          "error": true,
+          "label": null,
+          "broken": false
+        }
+      ],
+      "calls": [],
+      "called_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "entry": "Build product dimension"
+        }
+      ],
+      "parse_error": null,
+      "issue_count": {
+        "error": 1,
+        "warning": 1,
+        "info": 0
+      }
+    },
+    "transformations/tr_build_fact_sales.ktr": {
+      "kind": "transformation",
+      "path": "transformations/tr_build_fact_sales.ktr",
+      "name": "tr_build_fact_sales",
+      "description": "Rolls the day's staged POS lines up to one row per store, product and day.",
+      "parameters": [
+        {
+          "name": "LOAD_DATE",
+          "default": "",
+          "description": "Business date to build"
+        }
+      ],
+      "connections": [
+        {
+          "name": "larkspur_dw",
+          "type": "MSSQLNATIVE",
+          "access": "Native",
+          "host": "${DW_HOST}",
+          "database": "LarkspurDW",
+          "port": "1433",
+          "username": "etl_pdi",
+          "password": {
+            "present": true,
+            "kind": "variable",
+            "variables": [
+              "DW_PASSWORD"
+            ]
+          },
+          "variables_read": [
+            "DW_HOST",
+            "DW_PASSWORD"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "Read staged sales",
+          "type": "TableInput",
+          "label": "Table input",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "larkspur_dw",
+          "sql": "SELECT store_id, sku, qty, line_total, CAST(sold_at AS date) AS sale_date\nFROM stg.pos_sales\nWHERE CAST(sold_at AS date) = '${LOAD_DATE}'\n  AND store_id IN (SELECT store_id FROM dw.dim_store WHERE region_code = '${REGION_CODE}')\nORDER BY store_id",
+          "reads": [
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "dw.dim_store",
+              "key": "larkspur_dw:dw.dim_store"
+            },
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "stg.pos_sales",
+              "key": "larkspur_dw:stg.pos_sales"
+            }
+          ],
+          "writes": [],
+          "fields_in": [],
+          "fields_out": [
+            "store_id",
+            "sku",
+            "qty",
+            "line_total",
+            "sale_date"
+          ],
+          "fields_complete": true,
+          "details": {
+            "select_star": false,
+            "variables_replaced": true,
+            "execute_each_row": false,
+            "limit": "0",
+            "info_step": null
+          },
+          "targets": {},
+          "variables_read": [
+            "LOAD_DATE",
+            "REGION_CODE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 80,
+            "y": 80
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Sort sales by store",
+          "type": "SortRows",
+          "label": "Sort rows",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [
+            "store_id",
+            "sku",
+            "qty",
+            "line_total",
+            "sale_date"
+          ],
+          "fields_out": [
+            "store_id",
+            "sku",
+            "qty",
+            "line_total",
+            "sale_date"
+          ],
+          "fields_complete": true,
+          "details": {
+            "keys": [
+              {
+                "field": "store_id",
+                "ascending": true
+              }
+            ],
+            "unique_rows": false,
+            "sort_size": "1000000"
+          },
+          "targets": {},
+          "variables_read": [
+            "java.io.tmpdir"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 260,
+            "y": 80
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Read stores",
+          "type": "TableInput",
+          "label": "Table input",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "larkspur_dw",
+          "sql": "SELECT store_id, store_key, region_code FROM dw.dim_store ORDER BY store_id",
+          "reads": [
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "dw.dim_store",
+              "key": "larkspur_dw:dw.dim_store"
+            }
+          ],
+          "writes": [],
+          "fields_in": [],
+          "fields_out": [
+            "store_id",
+            "store_key",
+            "region_code"
+          ],
+          "fields_complete": true,
+          "details": {
+            "select_star": false,
+            "variables_replaced": true,
+            "execute_each_row": false,
+            "limit": "0",
+            "info_step": null
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 260,
+            "y": 220
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Join stores",
+          "type": "MergeJoin",
+          "label": "Merge join",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [
+            "store_id",
+            "store_key",
+            "region_code"
+          ],
+          "fields_out": [
+            "store_id",
+            "store_key",
+            "region_code"
+          ],
+          "fields_complete": true,
+          "details": {
+            "join_type": "INNER",
+            "left_step": "Sort sales by store",
+            "right_step": "Read stores",
+            "left_keys": [
+              "store_id"
+            ],
+            "right_keys": [
+              "store_id"
+            ]
+          },
+          "targets": {
+            "left": "Sort sales by store",
+            "right": "Read stores"
+          },
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 440,
+            "y": 140
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Read products",
+          "type": "TableInput",
+          "label": "Table input",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "larkspur_dw",
+          "sql": "SELECT product_key, sku_clean AS sku FROM dw.dim_product",
+          "reads": [
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "dw.dim_product",
+              "key": "larkspur_dw:dw.dim_product"
+            }
+          ],
+          "writes": [],
+          "fields_in": [],
+          "fields_out": [
+            "product_key",
+            "sku"
+          ],
+          "fields_complete": true,
+          "details": {
+            "select_star": false,
+            "variables_replaced": true,
+            "execute_each_row": false,
+            "limit": "0",
+            "info_step": null
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 440,
+            "y": 300
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Look up product key",
+          "type": "StreamLookup",
+          "label": "Stream lookup",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [
+            "store_id",
+            "store_key",
+            "region_code"
+          ],
+          "fields_out": [
+            "store_id",
+            "store_key",
+            "region_code",
+            "product_key"
+          ],
+          "fields_complete": true,
+          "details": {
+            "lookup_step": "Read products",
+            "keys": [
+              {
+                "stream": "sku",
+                "lookup_field": "sku"
+              }
+            ],
+            "values": [
+              {
+                "field": "product_key",
+                "as": "product_key",
+                "default": "-1"
+              }
+            ],
+            "preserve_memory": true,
+            "sorted_list": false
+          },
+          "targets": {
+            "lookup": "Read products"
+          },
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 620,
+            "y": 140
+          },
+          "fields_lookup": [
+            "product_key",
+            "sku"
+          ]
+        },
+        {
+          "name": "Daily totals",
+          "type": "GroupBy",
+          "label": "Group by",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [
+            "store_id",
+            "store_key",
+            "region_code",
+            "product_key"
+          ],
+          "fields_out": [
+            "store_key",
+            "product_key",
+            "sale_date",
+            "units",
+            "revenue",
+            "line_count"
+          ],
+          "fields_complete": true,
+          "details": {
+            "group_by": [
+              "store_key",
+              "product_key",
+              "sale_date"
+            ],
+            "aggregates": [
+              {
+                "as": "units",
+                "field": "qty",
+                "function": "SUM"
+              },
+              {
+                "as": "revenue",
+                "field": "line_total",
+                "function": "SUM"
+              },
+              {
+                "as": "line_count",
+                "field": "sku",
+                "function": "COUNT_ALL"
+              }
+            ],
+            "all_rows": false
+          },
+          "targets": {},
+          "variables_read": [
+            "java.io.tmpdir"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 800,
+            "y": 140
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Clear the day",
+          "type": "ExecSQL",
+          "label": "Execute SQL script",
+          "known": true,
+          "description": "Runs once when the transformation starts",
+          "copies": "1",
+          "distribute": true,
+          "connection": "larkspur_dw",
+          "sql": "DELETE FROM dw.fact_sales_daily WHERE sale_date = '${LOAD_DATE}'",
+          "reads": [],
+          "writes": [
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "dw.fact_sales_daily",
+              "key": "larkspur_dw:dw.fact_sales_daily"
+            }
+          ],
+          "fields_in": [],
+          "fields_out": [],
+          "fields_complete": true,
+          "details": {
+            "execute_each_row": false,
+            "single_statement": false,
+            "variables_replaced": true,
+            "arguments": []
+          },
+          "targets": {},
+          "variables_read": [
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 800,
+            "y": 300
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Write fact_sales_daily",
+          "type": "TableOutput",
+          "label": "Table output",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "larkspur_dw",
+          "sql": null,
+          "reads": [],
+          "writes": [
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "dw.fact_sales_daily",
+              "key": "larkspur_dw:dw.fact_sales_daily"
+            }
+          ],
+          "fields_in": [
+            "store_key",
+            "product_key",
+            "sale_date",
+            "units",
+            "revenue",
+            "line_count"
+          ],
+          "fields_out": [
+            "store_key",
+            "product_key",
+            "sale_date",
+            "units",
+            "revenue",
+            "line_count"
+          ],
+          "fields_complete": true,
+          "details": {
+            "schema": "dw",
+            "table": "fact_sales_daily",
+            "truncate": false,
+            "commit_size": "1000",
+            "specify_fields": false,
+            "columns": [],
+            "use_batch": true
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": {
+            "target": "Write fact errors",
+            "enabled": true,
+            "error_fields": [
+              "error_count",
+              "error_description",
+              "error_fields",
+              "error_code"
+            ],
+            "max_errors": null
+          },
+          "gui": {
+            "x": 980,
+            "y": 140
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Write fact errors",
+          "type": "TextFileOutput",
+          "label": "Text file output",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [
+            {
+              "kind": "file",
+              "name": "${STAGE_DIR}/errors/fact_sales_errors_${LOAD_DATE}.csv",
+              "key": "file:${STAGE_DIR}/errors/fact_sales_errors_${LOAD_DATE}.csv"
+            }
+          ],
+          "fields_in": [
+            "store_key",
+            "product_key",
+            "sale_date",
+            "units",
+            "revenue",
+            "line_count",
+            "error_count",
+            "error_description",
+            "error_fields",
+            "error_code"
+          ],
+          "fields_out": [
+            "store_key",
+            "product_key",
+            "sale_date",
+            "units",
+            "revenue",
+            "line_count",
+            "error_count",
+            "error_description",
+            "error_fields",
+            "error_code"
+          ],
+          "fields_complete": true,
+          "details": {
+            "file": "${STAGE_DIR}/errors/fact_sales_errors_${LOAD_DATE}.csv",
+            "separator": ",",
+            "header": true,
+            "append": false,
+            "add_date": false,
+            "add_time": false,
+            "split_every": "0",
+            "columns": [
+              "store_key",
+              "product_key",
+              "error_description"
+            ]
+          },
+          "targets": {},
+          "variables_read": [
+            "LOAD_DATE",
+            "STAGE_DIR"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 1160,
+            "y": 140
+          },
+          "fields_lookup": null
+        }
+      ],
+      "hops": [
+        {
+          "from": "Read staged sales",
+          "to": "Sort sales by store",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Sort by store",
+          "to": "Join stores",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": true
+        },
+        {
+          "from": "Read stores",
+          "to": "Join stores",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Join stores",
+          "to": "Look up product key",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Read products",
+          "to": "Look up product key",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Look up product key",
+          "to": "Daily totals",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Daily totals",
+          "to": "Write fact_sales_daily",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Write fact_sales_daily",
+          "to": "Write fact errors",
+          "enabled": true,
+          "error": true,
+          "label": null,
+          "broken": false
+        }
+      ],
+      "calls": [],
+      "called_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "entry": "Build daily sales facts"
+        }
+      ],
+      "parse_error": null,
+      "issue_count": {
+        "error": 1,
+        "warning": 1,
+        "info": 0
+      }
+    },
+    "transformations/tr_export_finance.ktr": {
+      "kind": "transformation",
+      "path": "transformations/tr_export_finance.ktr",
+      "name": "tr_export_finance",
+      "description": "Writes the day's sales by store to the finance team's export folder.",
+      "parameters": [
+        {
+          "name": "LOAD_DATE",
+          "default": "",
+          "description": "Business date to export"
+        }
+      ],
+      "connections": [
+        {
+          "name": "larkspur_dw",
+          "type": "MSSQLNATIVE",
+          "access": "Native",
+          "host": "${DW_HOST}",
+          "database": "LarkspurDW",
+          "port": "1433",
+          "username": "etl_pdi",
+          "password": {
+            "present": true,
+            "kind": "variable",
+            "variables": [
+              "DW_PASSWORD"
+            ]
+          },
+          "variables_read": [
+            "DW_HOST",
+            "DW_PASSWORD"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "Read daily sales",
+          "type": "TableInput",
+          "label": "Table input",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "larkspur_dw",
+          "sql": "SELECT f.sale_date, s.store_name, SUM(f.revenue) AS revenue, SUM(f.units) AS units\nFROM dw.fact_sales_daily f\nJOIN dw.dim_store s ON s.store_key = f.store_key\nWHERE f.sale_date = '${LOAD_DATE}'\nGROUP BY f.sale_date, s.store_name",
+          "reads": [
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "dw.dim_store",
+              "key": "larkspur_dw:dw.dim_store"
+            },
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "dw.fact_sales_daily",
+              "key": "larkspur_dw:dw.fact_sales_daily"
+            }
+          ],
+          "writes": [],
+          "fields_in": [],
+          "fields_out": [
+            "sale_date",
+            "store_name",
+            "revenue",
+            "units"
+          ],
+          "fields_complete": true,
+          "details": {
+            "select_star": false,
+            "variables_replaced": true,
+            "execute_each_row": false,
+            "limit": "0",
+            "info_step": null
+          },
+          "targets": {},
+          "variables_read": [
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 100,
+            "y": 120
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Remember export date",
+          "type": "SetVariable",
+          "label": "Set variables",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [
+            "sale_date",
+            "store_name",
+            "revenue",
+            "units"
+          ],
+          "fields_out": [
+            "sale_date",
+            "store_name",
+            "revenue",
+            "units"
+          ],
+          "fields_complete": true,
+          "details": {
+            "variables": [
+              {
+                "name": "EXPORT_LAST_DATE",
+                "scope": "root job",
+                "from_field": "sale_date"
+              }
+            ],
+            "use_formatting": true
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [
+            {
+              "name": "EXPORT_LAST_DATE",
+              "scope": "root job"
+            }
+          ],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 300,
+            "y": 120
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Write finance file",
+          "type": "TextFileOutput",
+          "label": "Text file output",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [
+            {
+              "kind": "file",
+              "name": "${EXPORT_DIR}/finance/daily_sales_${LOAD_DATE}.csv",
+              "key": "file:${EXPORT_DIR}/finance/daily_sales_${LOAD_DATE}.csv"
+            }
+          ],
+          "fields_in": [
+            "sale_date",
+            "store_name",
+            "revenue",
+            "units"
+          ],
+          "fields_out": [
+            "sale_date",
+            "store_name",
+            "revenue",
+            "units"
+          ],
+          "fields_complete": true,
+          "details": {
+            "file": "${EXPORT_DIR}/finance/daily_sales_${LOAD_DATE}.csv",
+            "separator": ",",
+            "header": true,
+            "append": false,
+            "add_date": false,
+            "add_time": false,
+            "split_every": "0",
+            "columns": [
+              "sale_date",
+              "store_name",
+              "revenue",
+              "units"
+            ]
+          },
+          "targets": {},
+          "variables_read": [
+            "EXPORT_DIR",
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 500,
+            "y": 120
+          },
+          "fields_lookup": null
+        }
+      ],
+      "hops": [
+        {
+          "from": "Read daily sales",
+          "to": "Remember export date",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Remember export date",
+          "to": "Write finance file",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        }
+      ],
+      "calls": [],
+      "called_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "entry": "Export finance file"
+        }
+      ],
+      "parse_error": null,
+      "issue_count": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      }
+    },
+    "transformations/tr_legacy_promo_load.ktr": {
+      "kind": "transformation",
+      "path": "transformations/tr_legacy_promo_load.ktr",
+      "name": "tr_legacy_promo_load",
+      "description": "Loads the marketing team's promo calendar workbook and exports this week's active promos.",
+      "parameters": [],
+      "connections": [
+        {
+          "name": "promo_db",
+          "type": "MSSQLNATIVE",
+          "access": "Native",
+          "host": "promo-sql.larkspur.example",
+          "database": "Promotions",
+          "port": "1433",
+          "username": "promo_app",
+          "password": {
+            "present": true,
+            "kind": "plain_text"
+          },
+          "variables_read": []
+        }
+      ],
+      "steps": [
+        {
+          "name": "Read promo workbook",
+          "type": "ExcelInput",
+          "label": "ExcelInput",
+          "known": false,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [],
+          "fields_out": [],
+          "fields_complete": false,
+          "details": {},
+          "targets": {},
+          "variables_read": [
+            "STAGE_DIR"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 100,
+            "y": 100
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Write promo calendar",
+          "type": "TableOutput",
+          "label": "Table output",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "promo_db",
+          "sql": null,
+          "reads": [],
+          "writes": [
+            {
+              "kind": "table",
+              "connection": "promo_db",
+              "name": "dbo.promo_calendar",
+              "key": "promo_db:dbo.promo_calendar"
+            }
+          ],
+          "fields_in": [],
+          "fields_out": [],
+          "fields_complete": false,
+          "details": {
+            "schema": "dbo",
+            "table": "promo_calendar",
+            "truncate": true,
+            "commit_size": "1000",
+            "specify_fields": false,
+            "columns": [],
+            "use_batch": true
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 320,
+            "y": 100
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Read active promos",
+          "type": "TableInput",
+          "label": "Table input",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "promo_db",
+          "sql": "SELECT * FROM dbo.promotions WHERE end_date >= GETDATE()",
+          "reads": [
+            {
+              "kind": "table",
+              "connection": "promo_db",
+              "name": "dbo.promotions",
+              "key": "promo_db:dbo.promotions"
+            }
+          ],
+          "writes": [],
+          "fields_in": [],
+          "fields_out": [],
+          "fields_complete": false,
+          "details": {
+            "select_star": true,
+            "variables_replaced": true,
+            "execute_each_row": false,
+            "limit": "0",
+            "info_step": null
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 100,
+            "y": 240
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Write weekly promos",
+          "type": "TextFileOutput",
+          "label": "Text file output",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [
+            {
+              "kind": "file",
+              "name": "${EXPORT_DIR}/promo/weekly_promos.csv",
+              "key": "file:${EXPORT_DIR}/promo/weekly_promos.csv"
+            }
+          ],
+          "fields_in": [],
+          "fields_out": [],
+          "fields_complete": false,
+          "details": {
+            "file": "${EXPORT_DIR}/promo/weekly_promos.csv",
+            "separator": ",",
+            "header": true,
+            "append": false,
+            "add_date": false,
+            "add_time": false,
+            "split_every": "0",
+            "columns": [
+              "promo_code",
+              "store_id",
+              "discount_pct"
+            ]
+          },
+          "targets": {},
+          "variables_read": [
+            "EXPORT_DIR"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 320,
+            "y": 240
+          },
+          "fields_lookup": null
+        }
+      ],
+      "hops": [
+        {
+          "from": "Read promo workbook",
+          "to": "Write promo calendar",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Read active promos",
+          "to": "Write weekly promos",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        }
+      ],
+      "calls": [],
+      "called_by": [
+        {
+          "file": "jobs/jb_weekly_promo.kjb",
+          "entry": "Load promo calendar"
+        }
+      ],
+      "parse_error": null,
+      "issue_count": {
+        "error": 1,
+        "warning": 2,
+        "info": 1
+      }
+    },
+    "transformations/tr_load_pos_sales.ktr": {
+      "kind": "transformation",
+      "path": "transformations/tr_load_pos_sales.ktr",
+      "name": "tr_load_pos_sales",
+      "description": "Reads the day's POS sales file from the store upload folder into staging.",
+      "parameters": [
+        {
+          "name": "LOAD_DATE",
+          "default": "",
+          "description": "Business date to load, yyyy-MM-dd"
+        }
+      ],
+      "connections": [
+        {
+          "name": "larkspur_dw",
+          "type": "MSSQLNATIVE",
+          "access": "Native",
+          "host": "${DW_HOST}",
+          "database": "LarkspurDW",
+          "port": "1433",
+          "username": "etl_pdi",
+          "password": {
+            "present": true,
+            "kind": "variable",
+            "variables": [
+              "DW_PASSWORD"
+            ]
+          },
+          "variables_read": [
+            "DW_HOST",
+            "DW_PASSWORD"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "Read POS sales file",
+          "type": "TextFileInput",
+          "label": "Text file input",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [
+            {
+              "kind": "file",
+              "name": "${STAGE_DIR}/pos/sales_${LOAD_DATE}.csv",
+              "key": "file:${STAGE_DIR}/pos/sales_${LOAD_DATE}.csv"
+            }
+          ],
+          "writes": [],
+          "fields_in": [],
+          "fields_out": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at"
+          ],
+          "fields_complete": true,
+          "details": {
+            "files": [
+              "${STAGE_DIR}/pos/sales_${LOAD_DATE}.csv"
+            ],
+            "separator": ",",
+            "header": true,
+            "format": "mixed",
+            "error_ignored": false,
+            "accept_filenames_from": null
+          },
+          "targets": {},
+          "variables_read": [
+            "LOAD_DATE",
+            "STAGE_DIR"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 80,
+            "y": 160
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Get batch id",
+          "type": "GetVariable",
+          "label": "Get variables",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at"
+          ],
+          "fields_out": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at",
+            "batch_id",
+            "load_date"
+          ],
+          "fields_complete": true,
+          "details": {
+            "fields": [
+              {
+                "field": "batch_id",
+                "variable": "${BATCH_ID}"
+              },
+              {
+                "field": "load_date",
+                "variable": "${LOAD_DATE}"
+              }
+            ]
+          },
+          "targets": {},
+          "variables_read": [
+            "BATCH_ID",
+            "LOAD_DATE"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 260,
+            "y": 160
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Line total",
+          "type": "Calculator",
+          "label": "Calculator",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at",
+            "batch_id",
+            "load_date"
+          ],
+          "fields_out": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at",
+            "batch_id",
+            "load_date",
+            "line_total"
+          ],
+          "fields_complete": true,
+          "details": {
+            "calculations": [
+              {
+                "field": "line_total",
+                "calculation": "MULTIPLY",
+                "a": "qty",
+                "b": "unit_price",
+                "c": "",
+                "type": "Number"
+              }
+            ],
+            "temporary_fields": []
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 440,
+            "y": 160
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Quantity above zero?",
+          "type": "FilterRows",
+          "label": "Filter rows",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at",
+            "batch_id",
+            "load_date",
+            "line_total"
+          ],
+          "fields_out": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at",
+            "batch_id",
+            "load_date",
+            "line_total"
+          ],
+          "fields_complete": true,
+          "details": {
+            "condition": "qty > 0",
+            "send_true_to": "Write pos_sales",
+            "send_false_to": "Write rejected lines"
+          },
+          "targets": {
+            "true": "Write pos_sales",
+            "false": "Write rejected lines"
+          },
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 620,
+            "y": 160
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Write pos_sales",
+          "type": "TableOutput",
+          "label": "Table output",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "larkspur_dw",
+          "sql": null,
+          "reads": [],
+          "writes": [
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "stg.pos_sales",
+              "key": "larkspur_dw:stg.pos_sales"
+            }
+          ],
+          "fields_in": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at",
+            "batch_id",
+            "load_date",
+            "line_total"
+          ],
+          "fields_out": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at",
+            "batch_id",
+            "load_date",
+            "line_total"
+          ],
+          "fields_complete": true,
+          "details": {
+            "schema": "stg",
+            "table": "pos_sales",
+            "truncate": false,
+            "commit_size": "1000",
+            "specify_fields": false,
+            "columns": [],
+            "use_batch": true
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": {
+            "target": "Write load errors",
+            "enabled": true,
+            "error_fields": [
+              "error_count",
+              "error_description",
+              "error_fields",
+              "error_code"
+            ],
+            "max_errors": null
+          },
+          "gui": {
+            "x": 820,
+            "y": 100
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Write rejected lines",
+          "type": "TextFileOutput",
+          "label": "Text file output",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [
+            {
+              "kind": "file",
+              "name": "${STAGE_DIR}/rejects/pos_rejects_${LOAD_DATE}.csv",
+              "key": "file:${STAGE_DIR}/rejects/pos_rejects_${LOAD_DATE}.csv"
+            }
+          ],
+          "fields_in": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at",
+            "batch_id",
+            "load_date",
+            "line_total"
+          ],
+          "fields_out": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at",
+            "batch_id",
+            "load_date",
+            "line_total"
+          ],
+          "fields_complete": true,
+          "details": {
+            "file": "${STAGE_DIR}/rejects/pos_rejects_${LOAD_DATE}.csv",
+            "separator": ",",
+            "header": true,
+            "append": false,
+            "add_date": false,
+            "add_time": false,
+            "split_every": "0",
+            "columns": [
+              "store_id",
+              "register_id",
+              "sku",
+              "qty",
+              "sold_at"
+            ]
+          },
+          "targets": {},
+          "variables_read": [
+            "LOAD_DATE",
+            "STAGE_DIR"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 820,
+            "y": 240
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Write load errors",
+          "type": "TextFileOutput",
+          "label": "Text file output",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [
+            {
+              "kind": "file",
+              "name": "${STAGE_DIR}/errors/pos_sales_errors_${LOAD_DATE}.csv",
+              "key": "file:${STAGE_DIR}/errors/pos_sales_errors_${LOAD_DATE}.csv"
+            }
+          ],
+          "fields_in": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at",
+            "batch_id",
+            "load_date",
+            "line_total",
+            "error_count",
+            "error_description",
+            "error_fields",
+            "error_code"
+          ],
+          "fields_out": [
+            "store_id",
+            "register_id",
+            "sku",
+            "qty",
+            "unit_price",
+            "sold_at",
+            "batch_id",
+            "load_date",
+            "line_total",
+            "error_count",
+            "error_description",
+            "error_fields",
+            "error_code"
+          ],
+          "fields_complete": true,
+          "details": {
+            "file": "${STAGE_DIR}/errors/pos_sales_errors_${LOAD_DATE}.csv",
+            "separator": ",",
+            "header": true,
+            "append": false,
+            "add_date": false,
+            "add_time": false,
+            "split_every": "0",
+            "columns": [
+              "store_id",
+              "sku",
+              "error_code",
+              "error_description"
+            ]
+          },
+          "targets": {},
+          "variables_read": [
+            "LOAD_DATE",
+            "STAGE_DIR"
+          ],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 1020,
+            "y": 100
+          },
+          "fields_lookup": null
+        }
+      ],
+      "hops": [
+        {
+          "from": "Read POS sales file",
+          "to": "Get batch id",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Get batch id",
+          "to": "Line total",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Line total",
+          "to": "Quantity above zero?",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Quantity above zero?",
+          "to": "Write pos_sales",
+          "enabled": true,
+          "error": false,
+          "label": "true",
+          "broken": false
+        },
+        {
+          "from": "Quantity above zero?",
+          "to": "Write rejected lines",
+          "enabled": true,
+          "error": false,
+          "label": "false",
+          "broken": false
+        },
+        {
+          "from": "Write pos_sales",
+          "to": "Write load errors",
+          "enabled": true,
+          "error": true,
+          "label": null,
+          "broken": false
+        }
+      ],
+      "calls": [],
+      "called_by": [
+        {
+          "file": "jobs/jb_load_stores.kjb",
+          "entry": "Load POS sales"
+        }
+      ],
+      "parse_error": null,
+      "issue_count": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      }
+    },
+    "transformations/tr_load_store_master.ktr": {
+      "kind": "transformation",
+      "path": "transformations/tr_load_store_master.ktr",
+      "name": "tr_load_store_master",
+      "description": "Copies the store list from the store operations database into the warehouse.",
+      "parameters": [],
+      "connections": [
+        {
+          "name": "larkspur_dw",
+          "type": "MSSQLNATIVE",
+          "access": "Native",
+          "host": "${DW_HOST}",
+          "database": "LarkspurDW",
+          "port": "1433",
+          "username": "etl_pdi",
+          "password": {
+            "present": true,
+            "kind": "variable",
+            "variables": [
+              "DW_PASSWORD"
+            ]
+          },
+          "variables_read": [
+            "DW_HOST",
+            "DW_PASSWORD"
+          ]
+        },
+        {
+          "name": "store_ops",
+          "type": "MYSQL",
+          "access": "Native",
+          "host": "storeops-db01.larkspur.example",
+          "database": "store_ops",
+          "port": "3306",
+          "username": "pdi_reader",
+          "password": {
+            "present": true,
+            "kind": "obfuscated"
+          },
+          "variables_read": []
+        }
+      ],
+      "steps": [
+        {
+          "name": "Read stores",
+          "type": "TableInput",
+          "label": "Table input",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "store_ops",
+          "sql": "SELECT * FROM stores WHERE active = 1",
+          "reads": [
+            {
+              "kind": "table",
+              "connection": "store_ops",
+              "name": "stores",
+              "key": "store_ops:stores"
+            }
+          ],
+          "writes": [],
+          "fields_in": [],
+          "fields_out": [],
+          "fields_complete": false,
+          "details": {
+            "select_star": true,
+            "variables_replaced": true,
+            "execute_each_row": false,
+            "limit": "0",
+            "info_step": null
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 100,
+            "y": 120
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Pick store columns",
+          "type": "SelectValues",
+          "label": "Select values",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": null,
+          "sql": null,
+          "reads": [],
+          "writes": [],
+          "fields_in": [],
+          "fields_out": [
+            "store_id",
+            "store_name",
+            "region_code",
+            "opened_on"
+          ],
+          "fields_complete": false,
+          "details": {
+            "selected": [
+              "store_id",
+              "store_name",
+              "region_code",
+              "opened_on"
+            ],
+            "renamed": {
+              "region": "region_code"
+            },
+            "removed": [],
+            "metadata_changed": []
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 300,
+            "y": 120
+          },
+          "fields_lookup": null
+        },
+        {
+          "name": "Write dim_store",
+          "type": "TableOutput",
+          "label": "Table output",
+          "known": true,
+          "description": "",
+          "copies": "1",
+          "distribute": true,
+          "connection": "larkspur_dw",
+          "sql": null,
+          "reads": [],
+          "writes": [
+            {
+              "kind": "table",
+              "connection": "larkspur_dw",
+              "name": "dw.dim_store",
+              "key": "larkspur_dw:dw.dim_store"
+            }
+          ],
+          "fields_in": [
+            "store_id",
+            "store_name",
+            "region_code",
+            "opened_on"
+          ],
+          "fields_out": [
+            "store_id",
+            "store_name",
+            "region_code",
+            "opened_on"
+          ],
+          "fields_complete": false,
+          "details": {
+            "schema": "dw",
+            "table": "dim_store",
+            "truncate": true,
+            "commit_size": "1000",
+            "specify_fields": false,
+            "columns": [],
+            "use_batch": true
+          },
+          "targets": {},
+          "variables_read": [],
+          "variables_set": [],
+          "secrets": [],
+          "error_handling": null,
+          "gui": {
+            "x": 500,
+            "y": 120
+          },
+          "fields_lookup": null
+        }
+      ],
+      "hops": [
+        {
+          "from": "Read stores",
+          "to": "Pick store columns",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        },
+        {
+          "from": "Pick store columns",
+          "to": "Write dim_store",
+          "enabled": true,
+          "error": false,
+          "label": null,
+          "broken": false
+        }
+      ],
+      "calls": [],
+      "called_by": [
+        {
+          "file": "jobs/jb_load_stores.kjb",
+          "entry": "Load store master"
+        }
+      ],
+      "parse_error": null,
+      "issue_count": {
+        "error": 1,
+        "warning": 2,
+        "info": 0
+      }
+    }
+  },
+  "objects": {
+    "erp:erp.items": {
+      "key": "erp:erp.items",
+      "kind": "table",
+      "name": "erp.items",
+      "connection": "erp",
+      "database": {
+        "type": "ORACLE",
+        "host": "${ERP_HOST}",
+        "database": "ERPPROD"
+      },
+      "read_by": [
+        {
+          "file": "transformations/tr_build_dim_product.ktr",
+          "step": "Read ERP items",
+          "type": "TableInput"
+        }
+      ],
+      "written_by": []
+    },
+    "file:${EXPORT_DIR}/finance/daily_sales_${LOAD_DATE}.csv": {
+      "key": "file:${EXPORT_DIR}/finance/daily_sales_${LOAD_DATE}.csv",
+      "kind": "file",
+      "name": "${EXPORT_DIR}/finance/daily_sales_${LOAD_DATE}.csv",
+      "connection": null,
+      "database": null,
+      "read_by": [],
+      "written_by": [
+        {
+          "file": "transformations/tr_export_finance.ktr",
+          "step": "Write finance file",
+          "type": "TextFileOutput"
+        }
+      ]
+    },
+    "file:${EXPORT_DIR}/promo/weekly_promos.csv": {
+      "key": "file:${EXPORT_DIR}/promo/weekly_promos.csv",
+      "kind": "file",
+      "name": "${EXPORT_DIR}/promo/weekly_promos.csv",
+      "connection": null,
+      "database": null,
+      "read_by": [],
+      "written_by": [
+        {
+          "file": "transformations/tr_legacy_promo_load.ktr",
+          "step": "Write weekly promos",
+          "type": "TextFileOutput"
+        }
+      ]
+    },
+    "file:${STAGE_DIR}/errors/dim_product_errors.csv": {
+      "key": "file:${STAGE_DIR}/errors/dim_product_errors.csv",
+      "kind": "file",
+      "name": "${STAGE_DIR}/errors/dim_product_errors.csv",
+      "connection": null,
+      "database": null,
+      "read_by": [],
+      "written_by": [
+        {
+          "file": "transformations/tr_build_dim_product.ktr",
+          "step": "Write product errors",
+          "type": "TextFileOutput"
+        }
+      ]
+    },
+    "file:${STAGE_DIR}/errors/fact_sales_errors_${LOAD_DATE}.csv": {
+      "key": "file:${STAGE_DIR}/errors/fact_sales_errors_${LOAD_DATE}.csv",
+      "kind": "file",
+      "name": "${STAGE_DIR}/errors/fact_sales_errors_${LOAD_DATE}.csv",
+      "connection": null,
+      "database": null,
+      "read_by": [],
+      "written_by": [
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "step": "Write fact errors",
+          "type": "TextFileOutput"
+        }
+      ]
+    },
+    "file:${STAGE_DIR}/errors/pos_sales_errors_${LOAD_DATE}.csv": {
+      "key": "file:${STAGE_DIR}/errors/pos_sales_errors_${LOAD_DATE}.csv",
+      "kind": "file",
+      "name": "${STAGE_DIR}/errors/pos_sales_errors_${LOAD_DATE}.csv",
+      "connection": null,
+      "database": null,
+      "read_by": [],
+      "written_by": [
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "step": "Write load errors",
+          "type": "TextFileOutput"
+        }
+      ]
+    },
+    "file:${STAGE_DIR}/pos/sales_${LOAD_DATE}.csv": {
+      "key": "file:${STAGE_DIR}/pos/sales_${LOAD_DATE}.csv",
+      "kind": "file",
+      "name": "${STAGE_DIR}/pos/sales_${LOAD_DATE}.csv",
+      "connection": null,
+      "database": null,
+      "read_by": [
+        {
+          "file": "jobs/jb_load_stores.kjb",
+          "entry": "POS file arrived?",
+          "type": "FILE_EXISTS"
+        },
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "step": "Read POS sales file",
+          "type": "TextFileInput"
+        }
+      ],
+      "written_by": []
+    },
+    "file:${STAGE_DIR}/rejects/pos_rejects_${LOAD_DATE}.csv": {
+      "key": "file:${STAGE_DIR}/rejects/pos_rejects_${LOAD_DATE}.csv",
+      "kind": "file",
+      "name": "${STAGE_DIR}/rejects/pos_rejects_${LOAD_DATE}.csv",
+      "connection": null,
+      "database": null,
+      "read_by": [],
+      "written_by": [
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "step": "Write rejected lines",
+          "type": "TextFileOutput"
+        }
+      ]
+    },
+    "larkspur_dw:dw.dim_category": {
+      "key": "larkspur_dw:dw.dim_category",
+      "kind": "table",
+      "name": "dw.dim_category",
+      "connection": "larkspur_dw",
+      "database": {
+        "type": "MSSQLNATIVE",
+        "host": "${DW_HOST}",
+        "database": "LarkspurDW"
+      },
+      "read_by": [
+        {
+          "file": "transformations/tr_build_dim_product.ktr",
+          "step": "Look up category",
+          "type": "DBLookup"
+        }
+      ],
+      "written_by": []
+    },
+    "larkspur_dw:dw.dim_product": {
+      "key": "larkspur_dw:dw.dim_product",
+      "kind": "table",
+      "name": "dw.dim_product",
+      "connection": "larkspur_dw",
+      "database": {
+        "type": "MSSQLNATIVE",
+        "host": "${DW_HOST}",
+        "database": "LarkspurDW"
+      },
+      "read_by": [
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "step": "Read products",
+          "type": "TableInput"
+        }
+      ],
+      "written_by": [
+        {
+          "file": "transformations/tr_build_dim_product.ktr",
+          "step": "Write dim_product",
+          "type": "TableOutput"
+        }
+      ]
+    },
+    "larkspur_dw:dw.dim_store": {
+      "key": "larkspur_dw:dw.dim_store",
+      "kind": "table",
+      "name": "dw.dim_store",
+      "connection": "larkspur_dw",
+      "database": {
+        "type": "MSSQLNATIVE",
+        "host": "${DW_HOST}",
+        "database": "LarkspurDW"
+      },
+      "read_by": [
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "step": "Read staged sales",
+          "type": "TableInput"
+        },
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "step": "Read stores",
+          "type": "TableInput"
+        },
+        {
+          "file": "transformations/tr_export_finance.ktr",
+          "step": "Read daily sales",
+          "type": "TableInput"
+        }
+      ],
+      "written_by": [
+        {
+          "file": "transformations/tr_load_store_master.ktr",
+          "step": "Write dim_store",
+          "type": "TableOutput"
+        }
+      ]
+    },
+    "larkspur_dw:dw.fact_sales_daily": {
+      "key": "larkspur_dw:dw.fact_sales_daily",
+      "kind": "table",
+      "name": "dw.fact_sales_daily",
+      "connection": "larkspur_dw",
+      "database": {
+        "type": "MSSQLNATIVE",
+        "host": "${DW_HOST}",
+        "database": "LarkspurDW"
+      },
+      "read_by": [
+        {
+          "file": "transformations/tr_export_finance.ktr",
+          "step": "Read daily sales",
+          "type": "TableInput"
+        }
+      ],
+      "written_by": [
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "step": "Clear the day",
+          "type": "ExecSQL"
+        },
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "step": "Write fact_sales_daily",
+          "type": "TableOutput"
+        }
+      ]
+    },
+    "larkspur_dw:etl.load_log": {
+      "key": "larkspur_dw:etl.load_log",
+      "kind": "table",
+      "name": "etl.load_log",
+      "connection": "larkspur_dw",
+      "database": {
+        "type": "MSSQLNATIVE",
+        "host": "${DW_HOST}",
+        "database": "LarkspurDW"
+      },
+      "read_by": [],
+      "written_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "entry": "Log the load",
+          "type": "SQL"
+        }
+      ]
+    },
+    "larkspur_dw:stg.pos_sales": {
+      "key": "larkspur_dw:stg.pos_sales",
+      "kind": "table",
+      "name": "stg.pos_sales",
+      "connection": "larkspur_dw",
+      "database": {
+        "type": "MSSQLNATIVE",
+        "host": "${DW_HOST}",
+        "database": "LarkspurDW"
+      },
+      "read_by": [
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "step": "Read staged sales",
+          "type": "TableInput"
+        }
+      ],
+      "written_by": [
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "step": "Write pos_sales",
+          "type": "TableOutput"
+        }
+      ]
+    },
+    "promo_db:dbo.promo_calendar": {
+      "key": "promo_db:dbo.promo_calendar",
+      "kind": "table",
+      "name": "dbo.promo_calendar",
+      "connection": "promo_db",
+      "database": {
+        "type": "MSSQLNATIVE",
+        "host": "promo-sql.larkspur.example",
+        "database": "Promotions"
+      },
+      "read_by": [],
+      "written_by": [
+        {
+          "file": "transformations/tr_legacy_promo_load.ktr",
+          "step": "Write promo calendar",
+          "type": "TableOutput"
+        }
+      ]
+    },
+    "promo_db:dbo.promotions": {
+      "key": "promo_db:dbo.promotions",
+      "kind": "table",
+      "name": "dbo.promotions",
+      "connection": "promo_db",
+      "database": {
+        "type": "MSSQLNATIVE",
+        "host": "promo-sql.larkspur.example",
+        "database": "Promotions"
+      },
+      "read_by": [
+        {
+          "file": "transformations/tr_legacy_promo_load.ktr",
+          "step": "Read active promos",
+          "type": "TableInput"
+        }
+      ],
+      "written_by": []
+    },
+    "store_ops:stores": {
+      "key": "store_ops:stores",
+      "kind": "table",
+      "name": "stores",
+      "connection": "store_ops",
+      "database": {
+        "type": "MYSQL",
+        "host": "storeops-db01.larkspur.example",
+        "database": "store_ops"
+      },
+      "read_by": [
+        {
+          "file": "transformations/tr_load_store_master.ktr",
+          "step": "Read stores",
+          "type": "TableInput"
+        }
+      ],
+      "written_by": []
+    }
+  },
+  "variables": {
+    "ALERT_TO": {
+      "name": "ALERT_TO",
+      "source": "kettle.properties",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Mail data ops"
+        }
+      ],
+      "property": true
+    },
+    "BATCH_ID": {
+      "name": "BATCH_ID",
+      "source": "set",
+      "declared_in": [],
+      "set_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Set load variables",
+          "scope": "root job"
+        }
+      ],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "where": "step Get batch id"
+        }
+      ],
+      "property": false
+    },
+    "DW_HOST": {
+      "name": "DW_HOST",
+      "source": "kettle.properties",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "connection larkspur_dw"
+        },
+        {
+          "file": "transformations/tr_build_dim_product.ktr",
+          "where": "connection larkspur_dw"
+        },
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "where": "connection larkspur_dw"
+        },
+        {
+          "file": "transformations/tr_export_finance.ktr",
+          "where": "connection larkspur_dw"
+        },
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "where": "connection larkspur_dw"
+        },
+        {
+          "file": "transformations/tr_load_store_master.ktr",
+          "where": "connection larkspur_dw"
+        }
+      ],
+      "property": true
+    },
+    "DW_PASSWORD": {
+      "name": "DW_PASSWORD",
+      "source": "kettle.properties",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "connection larkspur_dw"
+        },
+        {
+          "file": "transformations/tr_build_dim_product.ktr",
+          "where": "connection larkspur_dw"
+        },
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "where": "connection larkspur_dw"
+        },
+        {
+          "file": "transformations/tr_export_finance.ktr",
+          "where": "connection larkspur_dw"
+        },
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "where": "connection larkspur_dw"
+        },
+        {
+          "file": "transformations/tr_load_store_master.ktr",
+          "where": "connection larkspur_dw"
+        }
+      ],
+      "property": true
+    },
+    "ERP_HOST": {
+      "name": "ERP_HOST",
+      "source": "kettle.properties",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "transformations/tr_build_dim_product.ktr",
+          "where": "connection erp"
+        }
+      ],
+      "property": true
+    },
+    "ERP_PASSWORD": {
+      "name": "ERP_PASSWORD",
+      "source": "kettle.properties",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "transformations/tr_build_dim_product.ktr",
+          "where": "connection erp"
+        }
+      ],
+      "property": true
+    },
+    "EXPORT_DIR": {
+      "name": "EXPORT_DIR",
+      "source": "kettle.properties",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "transformations/tr_export_finance.ktr",
+          "where": "step Write finance file"
+        },
+        {
+          "file": "transformations/tr_legacy_promo_load.ktr",
+          "where": "step Write weekly promos"
+        }
+      ],
+      "property": true
+    },
+    "EXPORT_LAST_DATE": {
+      "name": "EXPORT_LAST_DATE",
+      "source": "set",
+      "declared_in": [],
+      "set_by": [
+        {
+          "file": "transformations/tr_export_finance.ktr",
+          "where": "step Remember export date",
+          "scope": "root job"
+        }
+      ],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Log the load"
+        }
+      ],
+      "property": false
+    },
+    "FILE_PREFIX": {
+      "name": "FILE_PREFIX",
+      "source": "set",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Export finance file",
+          "to": "transformations/tr_export_finance.ktr"
+        }
+      ],
+      "read_by": [],
+      "property": false
+    },
+    "Internal.Entry.Current.Directory": {
+      "name": "Internal.Entry.Current.Directory",
+      "source": "built in",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "jobs/jb_load_stores.kjb",
+          "where": "entry Load POS sales"
+        },
+        {
+          "file": "jobs/jb_load_stores.kjb",
+          "where": "entry Load store master"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Load store data"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Build product dimension"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Build daily sales facts"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Export finance file"
+        },
+        {
+          "file": "jobs/jb_weekly_promo.kjb",
+          "where": "entry Load promo calendar"
+        },
+        {
+          "file": "jobs/jb_weekly_promo.kjb",
+          "where": "entry Clean up expired promos"
+        }
+      ],
+      "property": false
+    },
+    "Internal.Job.Batch.ID": {
+      "name": "Internal.Job.Batch.ID",
+      "source": "built in",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Set load variables"
+        }
+      ],
+      "property": false
+    },
+    "LOAD_DATE": {
+      "name": "LOAD_DATE",
+      "source": "parameter",
+      "declared_in": [
+        {
+          "file": "jobs/jb_load_stores.kjb",
+          "default": ""
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "default": ""
+        },
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "default": ""
+        },
+        {
+          "file": "transformations/tr_export_finance.ktr",
+          "default": ""
+        },
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "default": ""
+        }
+      ],
+      "set_by": [],
+      "passed_by": [
+        {
+          "file": "jobs/jb_load_stores.kjb",
+          "where": "entry Load POS sales",
+          "to": "transformations/tr_load_pos_sales.ktr"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Load store data",
+          "to": "jobs/jb_load_stores.kjb"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Build daily sales facts",
+          "to": "transformations/tr_build_fact_sales.ktr"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Export finance file",
+          "to": "transformations/tr_export_finance.ktr"
+        }
+      ],
+      "read_by": [
+        {
+          "file": "jobs/jb_load_stores.kjb",
+          "where": "entry POS file arrived?"
+        },
+        {
+          "file": "jobs/jb_load_stores.kjb",
+          "where": "entry Load POS sales"
+        },
+        {
+          "file": "jobs/jb_load_stores.kjb",
+          "where": "entry Stop: no POS file"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Set load variables"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Load store data"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Build daily sales facts"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Export finance file"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Log the load"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Write failure to log"
+        },
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Mail data ops"
+        },
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "where": "step Read staged sales"
+        },
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "where": "step Clear the day"
+        },
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "where": "step Write fact errors"
+        },
+        {
+          "file": "transformations/tr_export_finance.ktr",
+          "where": "step Read daily sales"
+        },
+        {
+          "file": "transformations/tr_export_finance.ktr",
+          "where": "step Write finance file"
+        },
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "where": "step Read POS sales file"
+        },
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "where": "step Get batch id"
+        },
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "where": "step Write rejected lines"
+        },
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "where": "step Write load errors"
+        }
+      ],
+      "property": false
+    },
+    "PARTNER_SFTP_PASSWORD": {
+      "name": "PARTNER_SFTP_PASSWORD",
+      "source": "missing",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "jobs/jb_weekly_promo.kjb",
+          "where": "entry Download coupon file"
+        }
+      ],
+      "property": false
+    },
+    "PRODUCT_COUNT": {
+      "name": "PRODUCT_COUNT",
+      "source": "set",
+      "declared_in": [],
+      "set_by": [
+        {
+          "file": "transformations/tr_build_dim_product.ktr",
+          "where": "step Clean SKU and image URL",
+          "scope": "root job"
+        }
+      ],
+      "passed_by": [],
+      "read_by": [],
+      "property": false
+    },
+    "REGION_CODE": {
+      "name": "REGION_CODE",
+      "source": "missing",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "where": "step Read staged sales"
+        }
+      ],
+      "property": false
+    },
+    "RUN_LABEL": {
+      "name": "RUN_LABEL",
+      "source": "set",
+      "declared_in": [],
+      "set_by": [
+        {
+          "file": "jobs/jb_nightly_master.kjb",
+          "where": "entry Set load variables",
+          "scope": "root job"
+        }
+      ],
+      "passed_by": [],
+      "read_by": [],
+      "property": false
+    },
+    "STAGE_DIR": {
+      "name": "STAGE_DIR",
+      "source": "kettle.properties",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "jobs/jb_load_stores.kjb",
+          "where": "entry POS file arrived?"
+        },
+        {
+          "file": "jobs/jb_weekly_promo.kjb",
+          "where": "entry Download coupon file"
+        },
+        {
+          "file": "transformations/tr_build_dim_product.ktr",
+          "where": "step Write product errors"
+        },
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "where": "step Write fact errors"
+        },
+        {
+          "file": "transformations/tr_legacy_promo_load.ktr",
+          "where": "step Read promo workbook"
+        },
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "where": "step Read POS sales file"
+        },
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "where": "step Write rejected lines"
+        },
+        {
+          "file": "transformations/tr_load_pos_sales.ktr",
+          "where": "step Write load errors"
+        }
+      ],
+      "property": true
+    },
+    "java.io.tmpdir": {
+      "name": "java.io.tmpdir",
+      "source": "built in",
+      "declared_in": [],
+      "set_by": [],
+      "passed_by": [],
+      "read_by": [
+        {
+          "file": "transformations/tr_build_dim_product.ktr",
+          "where": "step Sort by SKU"
+        },
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "where": "step Sort sales by store"
+        },
+        {
+          "file": "transformations/tr_build_fact_sales.ktr",
+          "where": "step Daily totals"
+        }
+      ],
+      "property": false
+    }
+  },
+  "properties": {
+    "ALERT_TO": "data-ops@larkspur.example",
+    "DW_HOST": "larkspur-dw.database.example",
+    "DW_PASSWORD": "***",
+    "ERP_HOST": "erp-db02.larkspur.example",
+    "ERP_PASSWORD": "***",
+    "EXPORT_DIR": "/data/larkspur/export",
+    "STAGE_DIR": "/data/larkspur/stage"
+  },
+  "unknown_types": [
+    {
+      "kind": "entry",
+      "type": "CHECK_DB_CONNECTIONS",
+      "count": 1,
+      "files": [
+        "jobs/jb_weekly_promo.kjb"
+      ]
+    },
+    {
+      "kind": "step",
+      "type": "ExcelInput",
+      "count": 1,
+      "files": [
+        "transformations/tr_legacy_promo_load.ktr"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "severity": "error",
+      "code": "HARDCODED_PASSWORD",
+      "file": "jobs/jb_nightly_master.kjb",
+      "where": "Mail data ops",
+      "where_kind": "entry",
+      "message": "entry Mail data ops: auth_password is typed in plain text"
+    },
+    {
+      "severity": "error",
+      "code": "MISSING_FILE",
+      "file": "jobs/jb_weekly_promo.kjb",
+      "where": "Clean up expired promos",
+      "where_kind": "entry",
+      "message": "entry Clean up expired promos runs transformations/tr_promo_cleanup.ktr, which does not exist"
+    },
+    {
+      "severity": "error",
+      "code": "BROKEN_HOP",
+      "file": "jobs/jb_weekly_promo.kjb",
+      "where": "Load promo calendar",
+      "where_kind": "hop",
+      "message": "hop Load promo calendar -> Promo done points at Promo done, which is not an entry in this job"
+    },
+    {
+      "severity": "error",
+      "code": "HARDCODED_PASSWORD",
+      "file": "transformations/tr_build_dim_product.ktr",
+      "where": "Clean SKU and image URL",
+      "where_kind": "step",
+      "message": "step Clean SKU and image URL: a secret is typed into its script (apiKey)"
+    },
+    {
+      "severity": "error",
+      "code": "BROKEN_HOP",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "where": "Sort by store",
+      "where_kind": "hop",
+      "message": "hop Sort by store -> Join stores points at Sort by store, which is not a step in this transformation"
+    },
+    {
+      "severity": "error",
+      "code": "HARDCODED_PASSWORD",
+      "file": "transformations/tr_legacy_promo_load.ktr",
+      "where": "promo_db",
+      "where_kind": "connection",
+      "message": "connection promo_db: password is typed in plain text; use a variable set from kettle.properties or a secrets store"
+    },
+    {
+      "severity": "error",
+      "code": "HARDCODED_PASSWORD",
+      "file": "transformations/tr_load_store_master.ktr",
+      "where": "store_ops",
+      "where_kind": "connection",
+      "message": "connection store_ops: password is stored Kettle-obfuscated, which anyone can reverse; use a variable set from kettle.properties or a secrets store"
+    },
+    {
+      "severity": "warning",
+      "code": "PARAMETER_NOT_DECLARED",
+      "file": "jobs/jb_nightly_master.kjb",
+      "where": "Export finance file",
+      "where_kind": "entry",
+      "message": "entry Export finance file passes parameter FILE_PREFIX, which transformations/tr_export_finance.ktr does not declare, so the value is dropped"
+    },
+    {
+      "severity": "warning",
+      "code": "UNUSED_VARIABLE",
+      "file": "jobs/jb_nightly_master.kjb",
+      "where": "RUN_LABEL",
+      "where_kind": "variable",
+      "message": "variable RUN_LABEL is set but nothing reads it: jobs/jb_nightly_master.kjb (entry Set load variables)"
+    },
+    {
+      "severity": "warning",
+      "code": "UNREACHABLE_ENTRY",
+      "file": "jobs/jb_nightly_master.kjb",
+      "where": "Rebuild store cube",
+      "where_kind": "entry",
+      "message": "entry Rebuild store cube cannot be reached from START, so it never runs"
+    },
+    {
+      "severity": "warning",
+      "code": "VARIABLE_NEVER_SET",
+      "file": "jobs/jb_weekly_promo.kjb",
+      "where": "PARTNER_SFTP_PASSWORD",
+      "where_kind": "variable",
+      "message": "variable PARTNER_SFTP_PASSWORD is read but never set, declared or found in kettle.properties in the files mapped: jobs/jb_weekly_promo.kjb (entry Download coupon file)"
+    },
+    {
+      "severity": "warning",
+      "code": "UNUSED_VARIABLE",
+      "file": "transformations/tr_build_dim_product.ktr",
+      "where": "PRODUCT_COUNT",
+      "where_kind": "variable",
+      "message": "variable PRODUCT_COUNT is set but nothing reads it: transformations/tr_build_dim_product.ktr (step Clean SKU and image URL)"
+    },
+    {
+      "severity": "warning",
+      "code": "VARIABLE_NEVER_SET",
+      "file": "transformations/tr_build_fact_sales.ktr",
+      "where": "REGION_CODE",
+      "where_kind": "variable",
+      "message": "variable REGION_CODE is read but never set, declared or found in kettle.properties in the files mapped: transformations/tr_build_fact_sales.ktr (step Read staged sales)"
+    },
+    {
+      "severity": "warning",
+      "code": "SELECT_STAR",
+      "file": "transformations/tr_legacy_promo_load.ktr",
+      "where": "Read active promos",
+      "where_kind": "step",
+      "message": "step Read active promos runs SELECT *, so a new or dropped column in the source changes what flows downstream"
+    },
+    {
+      "severity": "warning",
+      "code": "TABLE_OUTPUT_NO_ERROR_HANDLING",
+      "file": "transformations/tr_legacy_promo_load.ktr",
+      "where": "Write promo calendar",
+      "where_kind": "step",
+      "message": "step Write promo calendar writes promo_calendar with no error handling, so one bad row stops the transformation"
+    },
+    {
+      "severity": "warning",
+      "code": "SELECT_STAR",
+      "file": "transformations/tr_load_store_master.ktr",
+      "where": "Read stores",
+      "where_kind": "step",
+      "message": "step Read stores runs SELECT *, so a new or dropped column in the source changes what flows downstream"
+    },
+    {
+      "severity": "warning",
+      "code": "TABLE_OUTPUT_NO_ERROR_HANDLING",
+      "file": "transformations/tr_load_store_master.ktr",
+      "where": "Write dim_store",
+      "where_kind": "step",
+      "message": "step Write dim_store writes dim_store with no error handling, so one bad row stops the transformation"
+    },
+    {
+      "severity": "info",
+      "code": "UNKNOWN_ENTRY",
+      "file": "jobs/jb_weekly_promo.kjb",
+      "where": "Check promo database",
+      "where_kind": "entry",
+      "message": "entry Check promo database has type CHECK_DB_CONNECTIONS: no handler for this entry type yet; it is listed with its hops only"
+    },
+    {
+      "severity": "info",
+      "code": "UNKNOWN_STEP",
+      "file": "transformations/tr_legacy_promo_load.ktr",
+      "where": "Read promo workbook",
+      "where_kind": "step",
+      "message": "step Read promo workbook has type ExcelInput: no handler for this step type yet; it is listed, and its fields and lineage are not traced"
+    }
+  ]
+}

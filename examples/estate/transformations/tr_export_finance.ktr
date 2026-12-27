@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>tr_export_finance</name>
+    <description>Writes the day's sales by store to the finance team's export folder.</description>
+    <extended_description />
+    <trans_version />
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter>
+        <name>LOAD_DATE</name>
+        <default_value />
+        <description>Business date to export</description>
+      </parameter>
+    </parameters>
+    <directory>/</directory>
+    <created_user>-</created_user>
+    <modified_user>-</modified_user>
+  </info>
+  <notepads />
+  <connection>
+    <name>larkspur_dw</name>
+    <server>${DW_HOST}</server>
+    <type>MSSQLNATIVE</type>
+    <access>Native</access>
+    <database>LarkspurDW</database>
+    <port>1433</port>
+    <username>etl_pdi</username>
+    <password>${DW_PASSWORD}</password>
+    <servername />
+    <data_tablespace />
+    <index_tablespace />
+    <attributes>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>PORT_NUMBER</code>
+        <attribute>1433</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop>
+      <from>Read daily sales</from>
+      <to>Remember export date</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Remember export date</from>
+      <to>Write finance file</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <step>
+    <name>Read daily sales</name>
+    <type>TableInput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <connection>larkspur_dw</connection>
+    <sql>SELECT f.sale_date, s.store_name, SUM(f.revenue) AS revenue, SUM(f.units) AS units
+FROM dw.fact_sales_daily f
+JOIN dw.dim_store s ON s.store_key = f.store_key
+WHERE f.sale_date = '${LOAD_DATE}'
+GROUP BY f.sale_date, s.store_name</sql>
+    <limit>0</limit>
+    <lookup />
+    <execute_each_row>N</execute_each_row>
+    <variables_active>Y</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <GUI>
+      <xloc>100</xloc>
+      <yloc>120</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Remember export date</name>
+    <type>SetVariable</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <fields>
+      <field>
+        <field_name>sale_date</field_name>
+        <variable_name>EXPORT_LAST_DATE</variable_name>
+        <variable_type>ROOT_JOB</variable_type>
+        <default_value />
+      </field>
+    </fields>
+    <use_formatting>Y</use_formatting>
+    <GUI>
+      <xloc>300</xloc>
+      <yloc>120</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Write finance file</name>
+    <type>TextFileOutput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <separator>,</separator>
+    <enclosure>"</enclosure>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <encoding>UTF-8</encoding>
+    <append>N</append>
+    <file>
+      <name>${EXPORT_DIR}/finance/daily_sales_${LOAD_DATE}</name>
+      <is_command>N</is_command>
+      <servlet_output>N</servlet_output>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extention>csv</extention>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>N</SpecifyFormat>
+      <date_time_format />
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields>
+      <field>
+        <name>sale_date</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>store_name</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>revenue</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>units</name>
+        <type>String</type>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>500</xloc>
+      <yloc>120</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <slave-step-copy-partition-distribution />
+  <slave_transformation>N</slave_transformation>
+</transformation>

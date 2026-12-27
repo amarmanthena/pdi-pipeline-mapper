@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m unittest discover -s tests -v
+      - name: Map the sample estate and one job in every format
+        run: |
+          python skills/pdi-pipeline-mapper/scripts/pdi_map.py examples/estate --format md > /dev/null
+          python skills/pdi-pipeline-mapper/scripts/pdi_map.py examples/estate --format html > /dev/null
+          python skills/pdi-pipeline-mapper/scripts/pdi_map.py examples/estate/jobs/jb_nightly_master.kjb --format json > /dev/null

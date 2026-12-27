@@ -1,0 +1,77 @@
+<svg width="2037.142857142857" height="276" role="img" aria-label="Flow of jb_nightly_master" xmlns="http://www.w3.org/2000/svg"><style>
+:root { --bg:#f7f7f5; --panel:#fff; --ink:#1d2330; --muted:#5d6577; --line:#d8dbe2; --job:#e8eefc; --jobb:#3b5bdb;
+  --tr:#e9f6ef; --trb:#2b8a3e; --tab:#fff4e6; --tabb:#d9480f; --file:#f3f0ff; --fileb:#6741d9; --miss:#ffe3e3; --missb:#c92a2a;
+  --read:#1c7ed6; --write:#e8590c; --err:#c92a2a; --warn:#e67700; --ok:#2b8a3e; }
+* { box-sizing:border-box; }
+body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#1d2330; background:#f7f7f5; }
+header { padding:12px 18px; background:#fff; border-bottom:1px solid #d8dbe2; display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; }
+header h1 { font-size:18px; margin:0; }
+header .stats { display:flex; gap:6px; flex-wrap:wrap; }
+.chip { padding:2px 8px; border-radius:10px; background:#eef0f4; font-size:12px; color:#5d6577; }
+.chip.err { background:#ffe3e3; color:#a61e1e; } .chip.warn { background:#fff3bf; color:#8a5300; }
+header nav { margin-left:auto; display:flex; gap:12px; flex-wrap:wrap; }
+header nav a { color:#1c5fc4; text-decoration:none; } header nav a:hover { text-decoration:underline; }
+main { display:grid; grid-template-columns:250px 1fr 360px; height:calc(100vh - 58px); min-height:480px; }
+aside, section#detail { overflow:auto; background:#fff; }
+aside { border-right:1px solid #d8dbe2; padding:10px; }
+section#detail { border-left:1px solid #d8dbe2; padding:12px 14px; }
+aside input { width:100%; padding:6px 8px; border:1px solid #d8dbe2; border-radius:6px; margin-bottom:8px; }
+aside h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:#5d6577; margin:12px 0 4px; }
+aside ul { list-style:none; margin:0; padding:0; }
+aside li { padding:3px 6px; border-radius:5px; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+aside li:hover, aside li.sel { background:#eef3ff; }
+aside li .n { float:right; font-size:11px; color:#5d6577; }
+aside li.issue { white-space:normal; font-size:12.5px; }
+#canvas { position:relative; overflow:auto; }
+#toolbar { position:sticky; top:0; left:0; z-index:2; display:flex; gap:10px; align-items:center; padding:8px 12px; background:rgba(247,247,245,.94); border-bottom:1px solid #d8dbe2; }
+#toolbar button { border:1px solid #d8dbe2; background:#fff; border-radius:6px; padding:4px 10px; cursor:pointer; }
+#toolbar .crumb { font-weight:600; }
+.legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:#5d6577; }
+.legend i { display:inline-block; width:18px; height:0; border-top:2px solid; vertical-align:middle; margin-right:4px; }
+svg { display:block; }
+.node rect { stroke-width:1.5; rx:7; }
+.node text { font-size:12.5px; fill:#1d2330; pointer-events:none; }
+.node text.sub { font-size:10.5px; fill:#5d6577; }
+.node { cursor:pointer; }
+.node.job rect { fill:#e8eefc; stroke:#3b5bdb; } .node.transformation rect { fill:#e9f6ef; stroke:#2b8a3e; }
+.node.table rect { fill:#fff4e6; stroke:#d9480f; } .node.file rect { fill:#f3f0ff; stroke:#6741d9; }
+.node.missing rect { fill:#ffe3e3; stroke:#c92a2a; stroke-dasharray:4 3; }
+.node.src rect { fill:#e7f5ff; stroke:#1c7ed6; } .node.sink rect { fill:#fff4e6; stroke:#d9480f; }
+.node.step rect { fill:#e9f6ef; stroke:#2b8a3e; } .node.entry rect { fill:#f1f3f5; stroke:#868e96; }
+.edge.broken { stroke:#c92a2a; stroke-dasharray:3 3; }
+.node.unknown rect { stroke-dasharray:3 3; }
+.node.sel rect { stroke-width:3.2; }
+.edge { fill:none; stroke:#8a93a6; stroke-width:1.4; }
+.edge.read { stroke:#1c7ed6; stroke-dasharray:5 3; } .edge.write { stroke:#e8590c; }
+.edge.failure, .edge.error { stroke:#c92a2a; stroke-dasharray:5 3; } .edge.success { stroke:#2b8a3e; }
+.edge.disabled { stroke:#c4c8d0; stroke-dasharray:2 4; }
+.dim .node:not(.hl) { opacity:.25; } .dim .edge:not(.hl) { opacity:.12; } .dim .elabel:not(.hl) { opacity:.15; }
+.edge.hl { stroke-width:2.6; }
+.elabel { font-size:10.5px; fill:#5d6577; }
+.badge circle { stroke:#fff; stroke-width:1.5; } .badge text { font-size:10px; fill:#fff; font-weight:700; text-anchor:middle; }
+#detail h2 { font-size:16px; margin:0 0 2px; word-break:break-word; } #detail .kind { color:#5d6577; font-size:12px; margin-bottom:10px; }
+#detail h4 { margin:14px 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:#5d6577; }
+#detail table { border-collapse:collapse; width:100%; font-size:12.5px; }
+#detail td, #detail th { border-bottom:1px solid #eceef2; padding:3px 4px; text-align:left; vertical-align:top; word-break:break-word; }
+#detail pre { background:#f4f5f8; padding:8px; border-radius:6px; overflow:auto; font-size:12px; white-space:pre-wrap; }
+#detail a, #detail button.link { color:#1c5fc4; cursor:pointer; background:none; border:0; padding:0; font:inherit; text-align:left; }
+#detail .tag { display:inline-block; padding:0 6px; margin:1px 2px 1px 0; border-radius:8px; background:#eef0f4; font-size:12px; }
+#detail .iss { margin:4px 0; padding:5px 7px; border-radius:6px; font-size:12.5px; }
+#detail .iss.error { background:#fff0f0; border-left:3px solid #c92a2a; } #detail .iss.warning { background:#fff8e6; border-left:3px solid #e67700; }
+#detail .iss.info { background:#f1f3f5; border-left:3px solid #868e96; }
+#detail .open { display:inline-block; margin:8px 0; padding:5px 10px; border:1px solid #3b5bdb; border-radius:6px; color:#3b5bdb; background:#fff; cursor:pointer; }
+.empty { color:#5d6577; }
+@media (max-width: 980px) { main { grid-template-columns:1fr; height:auto; } aside { max-height:220px; } #canvas { height:70vh; } }
+</style><defs><marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a93a6"></path></marker><marker id="a-read" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c7ed6"></path></marker><marker id="a-write" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e8590c"></path></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c92a2a"></path></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b8a3e"></path></marker><marker id="a-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c4c8d0"></path></marker></defs><g><line x1="190" y1="53" x2="260" y2="53" class="edge unconditional" marker-end="url(#a-gray)" data-from="START" data-to="Set load variables"></line><line x1="420" y1="53" x2="522.8571428571429" y2="53" class="edge success" marker-end="url(#a-green)" data-from="Set load variables" data-to="Load store data"></line><text x="471.42857142857144" y="48" class="elabel" text-anchor="middle" data-from="Set load variables" data-to="Load store data">ok</text><line x1="682.8571428571429" y1="53" x2="785.7142857142857" y2="53" class="edge success" marker-end="url(#a-green)" data-from="Load store data" data-to="Build product dimension"></line><text x="734.2857142857142" y="48" class="elabel" text-anchor="middle" data-from="Load store data" data-to="Build product dimension">ok</text><line x1="945.7142857142857" y1="53" x2="1048.5714285714284" y2="53" class="edge success" marker-end="url(#a-green)" data-from="Build product dimension" data-to="Build daily sales facts"></line><text x="997.1428571428571" y="48" class="elabel" text-anchor="middle" data-from="Build product dimension" data-to="Build daily sales facts">ok</text><line x1="1208.5714285714284" y1="53" x2="1311.4285714285713" y2="53" class="edge success" marker-end="url(#a-green)" data-from="Build daily sales facts" data-to="Export finance file"></line><text x="1260" y="48" class="elabel" text-anchor="middle" data-from="Build daily sales facts" data-to="Export finance file">ok</text><line x1="1471.4285714285713" y1="53" x2="1574.2857142857142" y2="53" class="edge success" marker-end="url(#a-green)" data-from="Export finance file" data-to="Log the load"></line><text x="1522.8571428571427" y="48" class="elabel" text-anchor="middle" data-from="Export finance file" data-to="Log the load">ok</text><line x1="1734.2857142857142" y1="53" x2="1837.142857142857" y2="53" class="edge success" marker-end="url(#a-green)" data-from="Log the load" data-to="Success"></line><text x="1785.7142857142858" y="48" class="elabel" text-anchor="middle" data-from="Log the load" data-to="Success">ok</text><line x1="640.6428571428571" y1="76" x2="827.9285714285714" y2="190" class="edge failure" marker-end="url(#a-red)" data-from="Load store data" data-to="Write failure to log"></line><text x="734.2857142857142" y="128" class="elabel" text-anchor="middle" data-from="Load store data" data-to="Write failure to log">fail</text><line x1="865.7142857142857" y1="76" x2="865.7142857142857" y2="190" class="edge failure" marker-end="url(#a-red)" data-from="Build product dimension" data-to="Write failure to log"></line><text x="865.7142857142857" y="128" class="elabel" text-anchor="middle" data-from="Build product dimension" data-to="Write failure to log">fail</text><line x1="1090.7857142857142" y1="76" x2="903.4999999999999" y2="190" class="edge failure" marker-end="url(#a-red)" data-from="Build daily sales facts" data-to="Write failure to log"></line><text x="997.1428571428571" y="128" class="elabel" text-anchor="middle" data-from="Build daily sales facts" data-to="Write failure to log">fail</text><line x1="945.7142857142857" y1="213" x2="1048.5714285714284" y2="213" class="edge unconditional" marker-end="url(#a-gray)" data-from="Write failure to log" data-to="Mail data ops"></line><line x1="1208.5714285714284" y1="213" x2="1311.4285714285713" y2="213" class="edge unconditional" marker-end="url(#a-gray)" data-from="Mail data ops" data-to="Abort"></line></g><g><g class="node entry" transform="translate(30,30)" tabindex="0" data-id="START"><rect width="160" height="46"></rect><text x="9" y="19">START</text><text x="9" y="35" class="sub">Start</text><title>START
+Start</title></g><g class="node entry" transform="translate(260,30)" tabindex="0" data-id="Set load variables"><rect width="160" height="46"></rect><text x="9" y="19">Set load variables</text><text x="9" y="35" class="sub">Set variables</text><title>Set load variables
+Set variables</title></g><g class="node job" transform="translate(522.8571428571429,30)" tabindex="0" data-id="Load store data"><rect width="160" height="46"></rect><text x="9" y="19">Load store data</text><text x="9" y="35" class="sub">Job</text><title>Load store data
+Job</title></g><g class="node transformation" transform="translate(785.7142857142857,30)" tabindex="0" data-id="Build product dimension"><rect width="160" height="46"></rect><text x="9" y="19">Build product dimensi…</text><text x="9" y="35" class="sub">Transformation</text><title>Build product dimension
+Transformation</title></g><g class="node transformation" transform="translate(1048.5714285714284,30)" tabindex="0" data-id="Build daily sales facts"><rect width="160" height="46"></rect><text x="9" y="19">Build daily sales fac…</text><text x="9" y="35" class="sub">Transformation</text><title>Build daily sales facts
+Transformation</title></g><g class="node transformation" transform="translate(1311.4285714285713,30)" tabindex="0" data-id="Export finance file"><rect width="160" height="46"></rect><text x="9" y="19">Export finance file</text><text x="9" y="35" class="sub">Transformation</text><title>Export finance file
+Transformation</title><g class="badge"><circle cx="158" cy="2" r="9" fill="#e67700"></circle><text x="158" y="5.5">1</text></g></g><g class="node entry" transform="translate(1574.2857142857142,30)" tabindex="0" data-id="Log the load"><rect width="160" height="46"></rect><text x="9" y="19">Log the load</text><text x="9" y="35" class="sub">SQL</text><title>Log the load
+SQL</title></g><g class="node entry" transform="translate(1837.142857142857,30)" tabindex="0" data-id="Success"><rect width="160" height="46"></rect><text x="9" y="19">Success</text><text x="9" y="35" class="sub">Success</text><title>Success
+Success</title></g><g class="node entry" transform="translate(785.7142857142857,190)" tabindex="0" data-id="Write failure to log"><rect width="160" height="46"></rect><text x="9" y="19">Write failure to log</text><text x="9" y="35" class="sub">Write to log</text><title>Write failure to log
+Write to log</title></g><g class="node entry" transform="translate(1048.5714285714284,190)" tabindex="0" data-id="Mail data ops"><rect width="160" height="46"></rect><text x="9" y="19">Mail data ops</text><text x="9" y="35" class="sub">Mail</text><title>Mail data ops
+Mail</title><g class="badge"><circle cx="158" cy="2" r="9" fill="#c92a2a"></circle><text x="158" y="5.5">1</text></g></g><g class="node entry" transform="translate(1311.4285714285713,190)" tabindex="0" data-id="Abort"><rect width="160" height="46"></rect><text x="9" y="19">Abort</text><text x="9" y="35" class="sub">Abort job</text><title>Abort
+Abort job</title></g><g class="node entry" transform="translate(1574.2857142857142,190)" tabindex="0" data-id="Rebuild store cube"><rect width="160" height="46"></rect><text x="9" y="19">Rebuild store cube</text><text x="9" y="35" class="sub">Shell</text><title>Rebuild store cube
+Shell</title><g class="badge"><circle cx="158" cy="2" r="9" fill="#e67700"></circle><text x="158" y="5.5">1</text></g></g></g></svg>

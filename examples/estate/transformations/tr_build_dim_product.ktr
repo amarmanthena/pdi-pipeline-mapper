@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>tr_build_dim_product</name>
+    <description>Builds the product dimension from ERP items and warehouse categories.</description>
+    <extended_description />
+    <trans_version />
+    <trans_type>Normal</trans_type>
+    <parameters />
+    <directory>/</directory>
+    <created_user>-</created_user>
+    <modified_user>-</modified_user>
+  </info>
+  <notepads />
+  <connection>
+    <name>larkspur_dw</name>
+    <server>${DW_HOST}</server>
+    <type>MSSQLNATIVE</type>
+    <access>Native</access>
+    <database>LarkspurDW</database>
+    <port>1433</port>
+    <username>etl_pdi</username>
+    <password>${DW_PASSWORD}</password>
+    <servername />
+    <data_tablespace />
+    <index_tablespace />
+    <attributes>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>PORT_NUMBER</code>
+        <attribute>1433</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <connection>
+    <name>erp</name>
+    <server>${ERP_HOST}</server>
+    <type>ORACLE</type>
+    <access>Native</access>
+    <database>ERPPROD</database>
+    <port>1521</port>
+    <username>pdi_erp</username>
+    <password>${ERP_PASSWORD}</password>
+    <servername />
+    <data_tablespace />
+    <index_tablespace />
+    <attributes>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>PORT_NUMBER</code>
+        <attribute>1521</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop>
+      <from>Read ERP items</from>
+      <to>Look up category</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Look up category</from>
+      <to>Clean SKU and image URL</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Clean SKU and image URL</from>
+      <to>Sort by SKU</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Sort by SKU</from>
+      <to>Write dim_product</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Write dim_product</from>
+      <to>Write product errors</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <step>
+    <name>Read ERP items</name>
+    <type>TableInput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <connection>erp</connection>
+    <sql>SELECT i.item_id, i.sku, i.description AS product_name, i.category_code, i.list_price
+FROM erp.items i
+WHERE i.status = 'A'</sql>
+    <limit>0</limit>
+    <lookup />
+    <execute_each_row>N</execute_each_row>
+    <variables_active>Y</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <GUI>
+      <xloc>80</xloc>
+      <yloc>140</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Look up category</name>
+    <type>DBLookup</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <connection>larkspur_dw</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_category</table>
+      <orderby />
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key>
+        <name>category_code</name>
+        <field>category_code</field>
+        <condition>=</condition>
+        <name2 />
+      </key>
+      <value>
+        <name>category_key</name>
+        <rename />
+        <default>-1</default>
+        <type>Integer</type>
+      </value>
+      <value>
+        <name>category_name</name>
+        <rename />
+        <default>Unknown</default>
+        <type>String</type>
+      </value>
+    </lookup>
+    <GUI>
+      <xloc>260</xloc>
+      <yloc>140</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Clean SKU and image URL</name>
+    <type>ScriptValueMod</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <compatible>N</compatible>
+    <optimizationLevel>9</optimizationLevel>
+    <jsScripts>
+      <jsScript>
+        <jsScript_type>0</jsScript_type>
+        <jsScript_name>Script 1</jsScript_name>
+        <jsScript_script>// Normalise the SKU and build the product image link
+var sku_clean = sku.toUpperCase().replace(/\s+/g, "");
+var apiKey = "lk_test_9f3c2a71e0b4";
+var image_url = "https://cdn.larkspur.example/img/" + sku_clean + ".jpg?key=" + apiKey;
+setVariable("PRODUCT_COUNT", getProcessCount("r"), "r");
+</jsScript_script>
+      </jsScript>
+    </jsScripts>
+    <fields>
+      <field>
+        <name>sku_clean</name>
+        <rename>sku_clean</rename>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <replace>N</replace>
+      </field>
+      <field>
+        <name>image_url</name>
+        <rename>image_url</rename>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <replace>N</replace>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>440</xloc>
+      <yloc>140</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Sort by SKU</name>
+    <type>SortRows</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>out</prefix>
+    <sort_size>1000000</sort_size>
+    <unique_rows>N</unique_rows>
+    <fields>
+      <field>
+        <name>sku_clean</name>
+        <ascending>Y</ascending>
+        <case_sensitive>N</case_sensitive>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>620</xloc>
+      <yloc>140</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Write dim_product</name>
+    <type>TableOutput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <connection>larkspur_dw</connection>
+    <schema>dw</schema>
+    <table>dim_product</table>
+    <commit>1000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>N</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled>
+    <tablename_in_field>N</tablename_in_field>
+    <return_keys>N</return_keys>
+    <fields />
+    <GUI>
+      <xloc>800</xloc>
+      <yloc>140</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Write product errors</name>
+    <type>TextFileOutput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <separator>,</separator>
+    <enclosure>"</enclosure>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <encoding>UTF-8</encoding>
+    <append>N</append>
+    <file>
+      <name>${STAGE_DIR}/errors/dim_product_errors</name>
+      <is_command>N</is_command>
+      <servlet_output>N</servlet_output>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extention>csv</extention>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>N</SpecifyFormat>
+      <date_time_format />
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields>
+      <field>
+        <name>sku</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>error_description</name>
+        <type>String</type>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>980</xloc>
+      <yloc>140</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step_error_handling>
+    <error>
+      <source_step>Write dim_product</source_step>
+      <target_step>Write product errors</target_step>
+      <is_enabled>Y</is_enabled>
+      <nr_valuename>error_count</nr_valuename>
+      <descriptions_valuename>error_description</descriptions_valuename>
+      <fields_valuename>error_fields</fields_valuename>
+      <codes_valuename>error_code</codes_valuename>
+      <max_errors />
+      <max_pct_errors />
+      <min_pct_rows />
+    </error>
+  </step_error_handling>
+  <slave-step-copy-partition-distribution />
+  <slave_transformation>N</slave_transformation>
+</transformation>

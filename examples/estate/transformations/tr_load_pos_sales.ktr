@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>tr_load_pos_sales</name>
+    <description>Reads the day's POS sales file from the store upload folder into staging.</description>
+    <extended_description />
+    <trans_version />
+    <trans_type>Normal</trans_type>
+    <parameters>
+      <parameter>
+        <name>LOAD_DATE</name>
+        <default_value />
+        <description>Business date to load, yyyy-MM-dd</description>
+      </parameter>
+    </parameters>
+    <directory>/</directory>
+    <created_user>-</created_user>
+    <modified_user>-</modified_user>
+  </info>
+  <notepads />
+  <connection>
+    <name>larkspur_dw</name>
+    <server>${DW_HOST}</server>
+    <type>MSSQLNATIVE</type>
+    <access>Native</access>
+    <database>LarkspurDW</database>
+    <port>1433</port>
+    <username>etl_pdi</username>
+    <password>${DW_PASSWORD}</password>
+    <servername />
+    <data_tablespace />
+    <index_tablespace />
+    <attributes>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>PORT_NUMBER</code>
+        <attribute>1433</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop>
+      <from>Read POS sales file</from>
+      <to>Get batch id</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Get batch id</from>
+      <to>Line total</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Line total</from>
+      <to>Quantity above zero?</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Quantity above zero?</from>
+      <to>Write pos_sales</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Quantity above zero?</from>
+      <to>Write rejected lines</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Write pos_sales</from>
+      <to>Write load errors</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <step>
+    <name>Read POS sales file</name>
+    <type>TextFileInput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <accept_filenames>N</accept_filenames>
+    <passing_through_fields>N</passing_through_fields>
+    <accept_field />
+    <accept_stepname />
+    <separator>,</separator>
+    <enclosure>"</enclosure>
+    <header>Y</header>
+    <nr_headerlines>1</nr_headerlines>
+    <footer>N</footer>
+    <format>mixed</format>
+    <encoding>UTF-8</encoding>
+    <error_ignored>N</error_ignored>
+    <file>
+      <name>${STAGE_DIR}/pos/sales_${LOAD_DATE}.csv</name>
+      <filemask />
+      <exclude_filemask />
+      <file_required>Y</file_required>
+      <include_subfolders>N</include_subfolders>
+      <type>CSV</type>
+      <compression>None</compression>
+    </file>
+    <fields>
+      <field>
+        <name>store_id</name>
+        <type>Integer</type>
+        <format />
+      </field>
+      <field>
+        <name>register_id</name>
+        <type>Integer</type>
+        <format />
+      </field>
+      <field>
+        <name>sku</name>
+        <type>String</type>
+        <format />
+      </field>
+      <field>
+        <name>qty</name>
+        <type>Integer</type>
+        <format />
+      </field>
+      <field>
+        <name>unit_price</name>
+        <type>Number</type>
+        <format />
+      </field>
+      <field>
+        <name>sold_at</name>
+        <type>Date</type>
+        <format>yyyy-MM-dd HH:mm:ss</format>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>80</xloc>
+      <yloc>160</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Get batch id</name>
+    <type>GetVariable</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <fields>
+      <field>
+        <name>batch_id</name>
+        <variable>${BATCH_ID}</variable>
+        <type>String</type>
+      </field>
+      <field>
+        <name>load_date</name>
+        <variable>${LOAD_DATE}</variable>
+        <type>String</type>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>260</xloc>
+      <yloc>160</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Line total</name>
+    <type>Calculator</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <calculation>
+      <field_name>line_total</field_name>
+      <calc_type>MULTIPLY</calc_type>
+      <field_a>qty</field_a>
+      <field_b>unit_price</field_b>
+      <field_c />
+      <value_type>Number</value_type>
+      <value_length>12</value_length>
+      <value_precision>2</value_precision>
+      <remove>N</remove>
+    </calculation>
+    <GUI>
+      <xloc>440</xloc>
+      <yloc>160</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Quantity above zero?</name>
+    <type>FilterRows</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <send_true_to>Write pos_sales</send_true_to>
+    <send_false_to>Write rejected lines</send_false_to>
+    <compare>
+      <condition>
+        <negate>N</negate>
+        <leftvalue>qty</leftvalue>
+        <function>&gt;</function>
+        <rightvalue />
+        <value>
+          <name>constant</name>
+          <type>Integer</type>
+          <text>0</text>
+        </value>
+      </condition>
+    </compare>
+    <GUI>
+      <xloc>620</xloc>
+      <yloc>160</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Write pos_sales</name>
+    <type>TableOutput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <connection>larkspur_dw</connection>
+    <schema>stg</schema>
+    <table>pos_sales</table>
+    <commit>1000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>N</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled>
+    <tablename_in_field>N</tablename_in_field>
+    <return_keys>N</return_keys>
+    <fields />
+    <GUI>
+      <xloc>820</xloc>
+      <yloc>100</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Write rejected lines</name>
+    <type>TextFileOutput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <separator>,</separator>
+    <enclosure>"</enclosure>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <encoding>UTF-8</encoding>
+    <append>N</append>
+    <file>
+      <name>${STAGE_DIR}/rejects/pos_rejects_${LOAD_DATE}</name>
+      <is_command>N</is_command>
+      <servlet_output>N</servlet_output>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extention>csv</extention>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>N</SpecifyFormat>
+      <date_time_format />
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields>
+      <field>
+        <name>store_id</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>register_id</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>sku</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>qty</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>sold_at</name>
+        <type>String</type>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>820</xloc>
+      <yloc>240</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Write load errors</name>
+    <type>TextFileOutput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <separator>,</separator>
+    <enclosure>"</enclosure>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <encoding>UTF-8</encoding>
+    <append>N</append>
+    <file>
+      <name>${STAGE_DIR}/errors/pos_sales_errors_${LOAD_DATE}</name>
+      <is_command>N</is_command>
+      <servlet_output>N</servlet_output>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extention>csv</extention>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>N</SpecifyFormat>
+      <date_time_format />
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields>
+      <field>
+        <name>store_id</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>sku</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>error_code</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>error_description</name>
+        <type>String</type>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>1020</xloc>
+      <yloc>100</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step_error_handling>
+    <error>
+      <source_step>Write pos_sales</source_step>
+      <target_step>Write load errors</target_step>
+      <is_enabled>Y</is_enabled>
+      <nr_valuename>error_count</nr_valuename>
+      <descriptions_valuename>error_description</descriptions_valuename>
+      <fields_valuename>error_fields</fields_valuename>
+      <codes_valuename>error_code</codes_valuename>
+      <max_errors />
+      <max_pct_errors />
+      <min_pct_rows />
+    </error>
+  </step_error_handling>
+  <slave-step-copy-partition-distribution />
+  <slave_transformation>N</slave_transformation>
+</transformation>
